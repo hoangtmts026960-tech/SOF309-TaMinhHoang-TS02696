@@ -65,6 +65,7 @@ public class WebServerMain {
             String contentType = detectContentType(filePath.toString());
             byte[] content = Files.readAllBytes(filePath);
             exchange.getResponseHeaders().set("Content-Type", contentType);
+            exchange.getResponseHeaders().set("Connection", "close");
             exchange.sendResponseHeaders(200, content.length);
             try (OutputStream os = exchange.getResponseBody()) {
                 os.write(content);

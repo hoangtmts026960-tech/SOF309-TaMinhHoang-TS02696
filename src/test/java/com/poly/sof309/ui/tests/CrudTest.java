@@ -1,40 +1,59 @@
 package com.poly.sof309.ui.tests;
 
 import com.poly.sof309.ui.pages.ProductPage;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-
-import static org.junit.jupiter.api.Assertions.*;
+import com.poly.sof309.ui.utils.DriverManager;
+import org.openqa.selenium.WebDriver;
+import org.testng.Assert;
+import org.testng.annotations.AfterClass;
+import org.testng.annotations.BeforeClass;
+import org.testng.annotations.Test;
 
 /**
  * =========================================================================
- * [Y4 - TUẦN 3] KỊCH BẢN SELENIUM UI TEST: CRUD SẢN PHẨM (CRUD TEST)
- * - Tự động điền form thêm 1 bản ghi xe mô tô mới và assert thông báo thành công.
- * - Kiểm thử đầy đủ luồng Thêm mới (Create), Cập nhật (Update) và Xóa (Delete).
- * - Tuân thủ nghiêm ngặt POM: Toàn bộ Locator đóng gói trong ProductPage.java.
+ * [Y4 - TUẦN 4] TESTNG GROUPS & RÀNG BUỘC PHỤ THUỘC (DEPENDS ON METHODS)
+ * - Kế thừa Lab 5: Gắn nhãn @Test(groups = "smoke") cho luồng chính và
+ *   @Test(groups = "regression", dependsOnMethods = {...}) cho luồng sửa/xóa.
+ * - Tuân thủ 100% POM: Toàn bộ Locator nằm trong ProductPage.java.
  * =========================================================================
  */
 public class CrudTest extends BaseUiTest {
 
+    private WebDriver driver;
     private ProductPage productPage;
 
-    @BeforeEach
-    public void initPages() {
-        productPage = new ProductPage(driver);
-    }
+    private static final String CREATED_BIKE_NAME = "Ducati Panigale V4 R 2025";
+    private static final String UPDATED_BIKE_NAME = "Ducati Panigale V4 R Special";
 
-    @Test
-    @DisplayName("TC_UI_CRUD_01: Tự động điền form thêm mới 1 bản ghi xe mô tô và assert thông báo thành công")
-    public void testCreateProductSuccess() {
+    @BeforeClass(alwaysRun = true)
+    public void setUpClass() {
+        driver = DriverManager.initDriver();
+        productPage = new ProductPage(driver);
         driver.get(baseUrl);
         productPage.openProductManagementPage();
+    }
 
+    @AfterClass(alwaysRun = true)
+    public void tearDownClass() {
+        DriverManager.quitDriver();
+    }
+
+    @Test(groups = "smoke", priority = 1,
+          description = "Smoke Test: Kiểm tra hiển thị danh sách sản phẩm ban đầu trong bảng dữ liệu")
+    public void testDisplayProductList() {
+        int count = productPage.getProductCount();
+        Assert.assertTrue(count >= 8,
+                "Bảng danh sách sản phẩm phải hiển thị ít nhất 8 xe mô tô mặc định. Thực tế: " + count);
+        Assert.assertTrue(productPage.isProductPresentInTable("BMW S1000RR 2024"),
+                "Sản phẩm nổi bật BMW S1000RR 2024 phải hiển thị trong bảng dữ liệu");
+    }
+
+    @Test(groups = "smoke", priority = 2,
+          description = "Smoke Test: Tự động điền form thêm mới 1 bản ghi xe mô tô và assert thông báo thành công")
+    public void testCreateProductSuccess() {
         int initialCount = productPage.getProductCount();
-        String newBikeName = "Ducati Panigale V4 R 2025";
 
         productPage.createProduct(
-                newBikeName,
+                CREATED_BIKE_NAME,
                 "Ducati",
                 "Sportbike",
                 "1350000000",
@@ -43,51 +62,47 @@ public class CrudTest extends BaseUiTest {
         );
 
         String alertMsg = productPage.getAlertMessage();
-        assertTrue(alertMsg.contains("Thêm sản phẩm") && alertMsg.contains("thành công"),
+        Assert.assertTrue(alertMsg.contains("Thêm sản phẩm") && alertMsg.contains("thành công"),
                 "Phải hiển thị thông báo thêm sản phẩm thành công. Thực tế: " + alertMsg);
-        assertEquals(initialCount + 1, productPage.getProductCount(),
-                "Số lượng dòng trong bảng sản phẩm phải tăng thêm 1");
-        assertTrue(productPage.isProductPresentInTable(newBikeName),
-                "Bản ghi mới thêm phải hiển thị trong bảng dữ liệu");
+        Assert.assertEquals(productPage.getProductCount(), initialCount + 1,
+                "Số lượng bản ghi trong bảng phải tăng thêm 1");
+        Assert.assertTrue(productPage.isProductPresentInTable(CREATED_BIKE_NAME),
+                "Bản ghi mới thêm phải xuất hiện trong bảng dữ liệu");
     }
 
-    @Test
-    @DisplayName("TC_UI_CRUD_02: Tự động sửa thông tin bản ghi xe mô tô và assert thông báo cập nhật thành công")
-    public void testUpdateProductSuccess() {
-        driver.get(baseUrl);
-        productPage.openProductManagementPage();
-
-        String originalName = "Kawasaki Ninja H2 Carbon";
-        String updatedName = "Kawasaki Ninja H2R Track";
-
-        productPage.createProduct(originalName, "Kawasaki", "Sportbike", "1290000000", "998 cc", "2024");
-        productPage.updateProduct(originalName, updatedName, "Kawasaki", "Sportbike", "1450000000", "998 cc", "2025");
+    @Test(groups = "regression", dependsOnMethods = {"testCreateProductSuccess"}, priority = 3,
+          description = "Regression Test (dependsOnMethods): Sửa bản ghi vừa tạo thành công")
+    public void testUpdateProduct() {
+        productPage.updateProduct(
+                CREATED_BIKE_NAME,
+                UPDATED_BIKE_NAME,
+                "Ducati",
+                "Sportbike",
+                "1490000000",
+                "998 cc",
+                "2025"
+        );
 
         String alertMsg = productPage.getAlertMessage();
-        assertTrue(alertMsg.contains("Cập nhật sản phẩm") && alertMsg.contains("thành công"),
-                "Phải hiển thị thông báo cập nhật thành công. Thực tế: " + alertMsg);
-        assertTrue(productPage.isProductPresentInTable(updatedName),
-                "Tên sản phẩm sau khi sửa phải hiển thị trong bảng dữ liệu");
+        Assert.assertTrue(alertMsg.contains("Cập nhật sản phẩm") && alertMsg.contains("thành công"),
+                "Phải hiển thị thông báo cập nhật sản phẩm thành công. Thực tế: " + alertMsg);
+        Assert.assertTrue(productPage.isProductPresentInTable(UPDATED_BIKE_NAME),
+                "Tên sản phẩm sau khi cập nhật phải xuất hiện trong bảng dữ liệu");
     }
 
-    @Test
-    @DisplayName("TC_UI_CRUD_03: Tự động xóa bản ghi xe mô tô khỏi bảng dữ liệu và assert thông báo thành công")
-    public void testDeleteProductSuccess() {
-        driver.get(baseUrl);
-        productPage.openProductManagementPage();
+    @Test(groups = "regression", dependsOnMethods = {"testCreateProductSuccess", "testUpdateProduct"}, priority = 4,
+          description = "Regression Test (dependsOnMethods): Xóa bản ghi sau khi thêm và sửa thành công")
+    public void testDeleteProduct() {
+        int countBeforeDelete = productPage.getProductCount();
 
-        String bikeToDelete = "Yamaha R1 GYTR Test";
-        productPage.createProduct(bikeToDelete, "Yamaha", "Sportbike", "980000000", "998 cc", "2024");
-        int countAfterCreate = productPage.getProductCount();
-
-        productPage.deleteProductByName(bikeToDelete);
+        productPage.deleteProductByName(UPDATED_BIKE_NAME);
 
         String alertMsg = productPage.getAlertMessage();
-        assertTrue(alertMsg.contains("Xóa sản phẩm") && alertMsg.contains("thành công"),
+        Assert.assertTrue(alertMsg.contains("Xóa sản phẩm") && alertMsg.contains("thành công"),
                 "Phải hiển thị thông báo xóa sản phẩm thành công. Thực tế: " + alertMsg);
-        assertEquals(countAfterCreate - 1, productPage.getProductCount(),
+        Assert.assertEquals(productPage.getProductCount(), countBeforeDelete - 1,
                 "Số lượng bản ghi trong bảng phải giảm đi 1 sau khi xóa");
-        assertFalse(productPage.isProductPresentInTable(bikeToDelete),
-                "Bản ghi đã xóa không được còn xuất hiện trong bảng");
+        Assert.assertFalse(productPage.isProductPresentInTable(UPDATED_BIKE_NAME),
+                "Bản ghi đã xóa không được còn tồn tại trong bảng dữ liệu");
     }
 }

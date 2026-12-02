@@ -4,32 +4,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MOTO STORE - Showroom Mô Tô Cao Cấp</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    colors: {
-                        brand: {
-                            red: '#e53e3e',
-                            darkred: '#9b2c2c',
-                            gold: '#d69e2e',
-                            dark: '#1a202c',
-                            card: '#2d3748'
-                        }
-                    }
-                }
-            }
-        }
-    </script>
+    <!-- Tailwind CSS (non-blocking async so page never stalls if CDN is slow) -->
+    <script async src="https://cdn.tailwindcss.com" onload="if(window.tailwind){tailwind.config={darkMode:'class',theme:{extend:{colors:{brand:{red:'#e53e3e',darkred:'#9b2c2c',gold:'#d69e2e',dark:'#1a202c',card:'#2d3748'}}}}};}"></script>
     <!-- Font Awesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all'">
     <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
     <style>
         body { font-family: 'Inter', sans-serif; }
+        .page-content.hidden, form.hidden, #login-error-msg.hidden, #register-error-msg.hidden, #product-alert-msg.hidden { display: none; }
         .glass-header {
             backdrop-filter: blur(12px);
             -webkit-backdrop-filter: blur(12px);
