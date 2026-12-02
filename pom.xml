@@ -80,6 +80,7 @@
     </dependencies>
 
     <build>
+        <defaultGoal>test</defaultGoal>
         <plugins>
             <!-- Maven Compiler Plugin -->
             <plugin>
