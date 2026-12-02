@@ -54,12 +54,15 @@
 
             <!-- Nav Links -->
             <nav class="hidden md:flex items-center gap-6 font-medium text-sm">
-                <button onclick="showPage('home-page')" class="hover:text-red-600 transition">Trang Chủ</button>
-                <button onclick="showPage('catalog-page')" class="hover:text-red-600 transition">Danh Mục Xe</button>
-                <button onclick="showPage('wishlist-page')" class="hover:text-red-600 transition flex items-center gap-1">
+                <button id="nav-home" onclick="showPage('home-page')" class="hover:text-red-600 transition">Trang Chủ</button>
+                <button id="nav-catalog" onclick="showPage('catalog-page')" class="hover:text-red-600 transition">Danh Mục Xe</button>
+                <button id="nav-manage-products" onclick="showPage('product-manage-page')" class="hover:text-red-600 transition flex items-center gap-1">
+                    <i class="fa-solid fa-boxes-stacked text-red-500"></i> Quản Lý Xe
+                </button>
+                <button id="nav-wishlist" onclick="showPage('wishlist-page')" class="hover:text-red-600 transition flex items-center gap-1">
                     <i class="fa-solid fa-heart text-red-500"></i> Yêu Thích
                 </button>
-                <button onclick="showPage('game-page')" class="hover:text-red-600 transition flex items-center gap-1">
+                <button id="nav-game" onclick="showPage('game-page')" class="hover:text-red-600 transition flex items-center gap-1">
                     <span>🍎</span> Game Săn Mã
                 </button>
             </nav>
@@ -359,37 +362,135 @@
 
                 <!-- Login Form -->
                 <form id="form-login" onsubmit="handleLogin(event)" class="space-y-4">
+                    <div id="login-error-msg" class="hidden p-3 rounded-lg bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 text-red-600 dark:text-red-400 text-xs font-bold"></div>
                     <div>
                         <label class="block text-xs font-bold text-gray-500 mb-1">Email hoặc SĐT</label>
-                        <input type="text" id="login-user" required class="w-full p-3 bg-gray-50 dark:bg-gray-700 rounded-lg text-sm outline-none focus:ring-2 focus:ring-red-500">
+                        <input type="text" id="login-user" name="username" required class="w-full p-3 bg-gray-50 dark:bg-gray-700 rounded-lg text-sm outline-none focus:ring-2 focus:ring-red-500">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-gray-500 mb-1">Mật khẩu</label>
-                        <input type="password" id="login-pass" required class="w-full p-3 bg-gray-50 dark:bg-gray-700 rounded-lg text-sm outline-none focus:ring-2 focus:ring-red-500">
+                        <input type="password" id="login-pass" name="password" required class="w-full p-3 bg-gray-50 dark:bg-gray-700 rounded-lg text-sm outline-none focus:ring-2 focus:ring-red-500">
                     </div>
-                    <button type="submit" class="w-full py-3 bg-red-600 text-white font-bold rounded-lg shadow hover:bg-red-700 transition">Đăng Nhập</button>
+                    <button id="btn-login-submit" type="submit" class="w-full py-3 bg-red-600 text-white font-bold rounded-lg shadow hover:bg-red-700 transition">Đăng Nhập</button>
                 </form>
 
                 <!-- Register Form -->
                 <form id="form-register" onsubmit="handleRegister(event)" class="space-y-4 hidden">
+                    <div id="register-error-msg" class="hidden p-3 rounded-lg bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 text-red-600 dark:text-red-400 text-xs font-bold"></div>
                     <div>
                         <label class="block text-xs font-bold text-gray-500 mb-1">Họ và Tên</label>
-                        <input type="text" id="reg-name" required class="w-full p-3 bg-gray-50 dark:bg-gray-700 rounded-lg text-sm outline-none focus:ring-2 focus:ring-red-500">
+                        <input type="text" id="reg-name" name="fullname" required class="w-full p-3 bg-gray-50 dark:bg-gray-700 rounded-lg text-sm outline-none focus:ring-2 focus:ring-red-500">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-gray-500 mb-1">Email</label>
-                        <input type="email" id="reg-email" required class="w-full p-3 bg-gray-50 dark:bg-gray-700 rounded-lg text-sm outline-none focus:ring-2 focus:ring-red-500">
+                        <input type="email" id="reg-email" name="email" required class="w-full p-3 bg-gray-50 dark:bg-gray-700 rounded-lg text-sm outline-none focus:ring-2 focus:ring-red-500">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-gray-500 mb-1">Số điện thoại</label>
-                        <input type="tel" id="reg-phone" required class="w-full p-3 bg-gray-50 dark:bg-gray-700 rounded-lg text-sm outline-none focus:ring-2 focus:ring-red-500">
+                        <input type="tel" id="reg-phone" name="phone" required class="w-full p-3 bg-gray-50 dark:bg-gray-700 rounded-lg text-sm outline-none focus:ring-2 focus:ring-red-500">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-gray-500 mb-1">Mật khẩu</label>
-                        <input type="password" id="reg-pass" required class="w-full p-3 bg-gray-50 dark:bg-gray-700 rounded-lg text-sm outline-none focus:ring-2 focus:ring-red-500">
+                        <input type="password" id="reg-pass" name="regPassword" required class="w-full p-3 bg-gray-50 dark:bg-gray-700 rounded-lg text-sm outline-none focus:ring-2 focus:ring-red-500">
                     </div>
-                    <button type="submit" class="w-full py-3 bg-red-600 text-white font-bold rounded-lg shadow hover:bg-red-700 transition">Tạo Tài Khoản</button>
+                    <button id="btn-register-submit" type="submit" class="w-full py-3 bg-red-600 text-white font-bold rounded-lg shadow hover:bg-red-700 transition">Tạo Tài Khoản</button>
                 </form>
+            </div>
+        </section>
+
+        <!-- ================= PAGE 7: PRODUCT MANAGEMENT (CRUD) ================= -->
+        <section id="product-manage-page" class="page-content hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                <div>
+                    <h1 class="text-3xl font-extrabold flex items-center gap-3">
+                        <i class="fa-solid fa-boxes-stacked text-red-600"></i> Quản Lý Sản Phẩm Mô Tô (CRUD)
+                    </h1>
+                    <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Thêm mới, chỉnh sửa và xóa danh sách xe trưng bày tại showroom MOTO STORE</p>
+                </div>
+            </div>
+
+            <!-- Alert Message CRUD -->
+            <div id="product-alert-msg" class="hidden mb-6 p-4 rounded-xl bg-green-50 dark:bg-green-900/30 border border-green-200 dark:border-green-800 text-green-700 dark:text-green-400 text-sm font-bold"></div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Form Thêm / Sửa Sản Phẩm -->
+                <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-md border border-gray-100 dark:border-gray-700 h-fit">
+                    <h2 id="product-form-title" class="text-lg font-extrabold mb-4 border-b border-gray-100 dark:border-gray-700 pb-2">Thêm Xe Mới</h2>
+                    <form id="form-product" onsubmit="handleSaveProduct(event)" class="space-y-4">
+                        <input type="hidden" id="prod-id" name="prodId" value="">
+                        <div>
+                            <label class="block text-xs font-bold text-gray-500 mb-1">Tên xe mô tô</label>
+                            <input type="text" id="prod-name" name="prodName" required placeholder="VD: Ducati Panigale V4 R" class="w-full p-2.5 bg-gray-50 dark:bg-gray-700 rounded-lg text-sm outline-none focus:ring-2 focus:ring-red-500">
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-gray-500 mb-1">Hãng xe</label>
+                                <select id="prod-brand" name="prodBrand" class="w-full p-2.5 bg-gray-50 dark:bg-gray-700 rounded-lg text-sm outline-none focus:ring-2 focus:ring-red-500">
+                                    <option value="BMW">BMW</option>
+                                    <option value="Kawasaki">Kawasaki</option>
+                                    <option value="Ducati">Ducati</option>
+                                    <option value="Yamaha">Yamaha</option>
+                                    <option value="Honda">Honda</option>
+                                    <option value="Aprilia">Aprilia</option>
+                                    <option value="KTM">KTM</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-gray-500 mb-1">Dòng xe</label>
+                                <select id="prod-category" name="prodCategory" class="w-full p-2.5 bg-gray-50 dark:bg-gray-700 rounded-lg text-sm outline-none focus:ring-2 focus:ring-red-500">
+                                    <option value="Sportbike">Sportbike</option>
+                                    <option value="Nakedbike">Nakedbike</option>
+                                    <option value="Adventure">Adventure</option>
+                                    <option value="Classic">Classic</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-500 mb-1">Giá bán (VNĐ)</label>
+                            <input type="number" id="prod-price" name="prodPrice" required min="1000000" placeholder="VD: 1200000000" class="w-full p-2.5 bg-gray-50 dark:bg-gray-700 rounded-lg text-sm outline-none focus:ring-2 focus:ring-red-500">
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-gray-500 mb-1">Dung tích (CC)</label>
+                                <input type="text" id="prod-cc" name="prodCc" required value="998 cc" class="w-full p-2.5 bg-gray-50 dark:bg-gray-700 rounded-lg text-sm outline-none focus:ring-2 focus:ring-red-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-gray-500 mb-1">Năm SX</label>
+                                <input type="number" id="prod-year" name="prodYear" required min="2000" max="2030" value="2024" class="w-full p-2.5 bg-gray-50 dark:bg-gray-700 rounded-lg text-sm outline-none focus:ring-2 focus:ring-red-500">
+                            </div>
+                        </div>
+                        <div class="flex gap-2 pt-2">
+                            <button id="btn-save-product" type="submit" class="flex-1 py-2.5 bg-red-600 hover:bg-red-700 text-white font-bold rounded-lg shadow transition text-sm">
+                                Lưu Sản Phẩm
+                            </button>
+                            <button id="btn-reset-product" type="button" onclick="resetProductForm()" class="px-4 py-2.5 bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-800 dark:text-white font-bold rounded-lg transition text-sm">
+                                Làm Mới
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Bảng Danh Sách Sản Phẩm -->
+                <div class="lg:col-span-2 bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-md border border-gray-100 dark:border-gray-700 overflow-x-auto">
+                    <div class="flex items-center justify-between mb-4">
+                        <h2 class="text-lg font-extrabold">Danh Sách Xe Trong Kho (<span id="product-total-count">0</span>)</h2>
+                    </div>
+                    <table id="product-table" class="w-full text-left border-collapse text-sm">
+                        <thead>
+                            <tr class="border-b border-gray-200 dark:border-gray-700 text-xs uppercase text-gray-500">
+                                <th class="py-3 px-2">ID</th>
+                                <th class="py-3 px-2">Tên Xe</th>
+                                <th class="py-3 px-2">Hãng</th>
+                                <th class="py-3 px-2">Dòng Xe</th>
+                                <th class="py-3 px-2">Giá Bán</th>
+                                <th class="py-3 px-2 text-right">Thao Tác</th>
+                            </tr>
+                        </thead>
+                        <tbody id="product-table-body" class="divide-y divide-gray-100 dark:divide-gray-700">
+                            <!-- Rendered dynamically by JS -->
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </section>
 
@@ -483,7 +584,7 @@
     <!-- JAVASCRIPT LOGIC -->
     <script>
         // ================= DATA STATE =================
-        const PRODUCTS = [
+        const DEFAULT_PRODUCTS = [
             { id: 1, name: 'BMW S1000RR 2024', brand: 'BMW', category: 'Sportbike', price: 949000000, odo: '0 km', cc: '999 cc', year: 2024, gearbox: '6 cấp', image: 'https://images.unsplash.com/photo-1558981806-ec527fa84c39?auto=format&fit=crop&w=800&q=80' },
             { id: 2, name: 'Kawasaki Ninja ZX-10R', brand: 'Kawasaki', category: 'Sportbike', price: 729000000, odo: '1,200 km', cc: '998 cc', year: 2023, gearbox: '6 cấp', image: 'https://images.unsplash.com/photo-1568772585407-9361f9bf3a87?auto=format&fit=crop&w=800&q=80' },
             { id: 3, name: 'Ducati Streetfighter V4', brand: 'Ducati', category: 'Nakedbike', price: 850000000, odo: '500 km', cc: '1103 cc', year: 2024, gearbox: '6 cấp', image: 'https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&w=800&q=80' },
@@ -492,6 +593,11 @@
             { id: 6, name: 'BMW R1250 GS Adventure', brand: 'BMW', category: 'Adventure', price: 704000000, odo: '3,500 km', cc: '1254 cc', year: 2023, gearbox: '6 cấp', image: 'https://images.unsplash.com/photo-1558981806-ec527fa84c39?auto=format&fit=crop&w=800&q=80' },
             { id: 7, name: 'Aprilia RSV4 Factory', brand: 'Aprilia', category: 'Sportbike', price: 885000000, odo: '0 km', cc: '1099 cc', year: 2024, gearbox: '6 cấp', image: 'https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&w=800&q=80' },
             { id: 8, name: 'KTM 1290 Super Duke R', brand: 'KTM', category: 'Nakedbike', price: 750000000, odo: '2,000 km', cc: '1301 cc', year: 2023, gearbox: '6 cấp', image: 'https://images.unsplash.com/photo-1609630875171-b1321377ee65?auto=format&fit=crop&w=800&q=80' }
+        ];
+
+        let PRODUCTS = JSON.parse(localStorage.getItem('moto_products')) || [...DEFAULT_PRODUCTS];
+        let accounts = JSON.parse(localStorage.getItem('moto_accounts')) || [
+            { name: 'Nguyễn Văn Admin', email: 'admin@gmail.com', phone: '0901234567', password: '123456' }
         ];
 
         let cart = JSON.parse(localStorage.getItem('moto_cart')) || [];
@@ -507,6 +613,7 @@
             updateWishlistBadge();
             renderHomeProducts();
             renderCatalogProducts(PRODUCTS);
+            renderProductTable();
             initGame();
             startCountdown();
 
@@ -514,6 +621,12 @@
             if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
                 document.documentElement.classList.add('dark');
                 document.getElementById('theme-icon').className = 'fa-solid fa-sun text-yellow-400';
+            }
+
+            // Initial hash routing
+            const initialHash = window.location.hash.replace('#', '');
+            if (initialHash && document.getElementById(initialHash)) {
+                showPage(initialHash);
             }
         };
 
@@ -535,13 +648,20 @@
         function showPage(pageId) {
             document.querySelectorAll('.page-content').forEach(el => el.classList.add('hidden'));
             const target = document.getElementById(pageId);
-            if (target) target.classList.remove('hidden');
+            if (target) {
+                target.classList.remove('hidden');
+                if (window.location.hash !== '#' + pageId) {
+                    window.location.hash = '#' + pageId;
+                }
+            }
             window.scrollTo({ top: 0, behavior: 'smooth' });
 
             if (pageId === 'cart-page') {
                 renderCart();
             } else if (pageId === 'wishlist-page') {
                 renderWishlist();
+            } else if (pageId === 'product-manage-page') {
+                renderProductTable();
             }
         }
 
@@ -1057,6 +1177,11 @@
 
         // ================= AUTH SYSTEM =================
         function switchAuthTab(tab) {
+            const loginErr = document.getElementById('login-error-msg');
+            const regErr = document.getElementById('register-error-msg');
+            if (loginErr) loginErr.classList.add('hidden');
+            if (regErr) regErr.classList.add('hidden');
+
             if (tab === 'login') {
                 document.getElementById('form-login').classList.remove('hidden');
                 document.getElementById('form-register').classList.add('hidden');
@@ -1072,8 +1197,27 @@
 
         function handleRegister(e) {
             e.preventDefault();
-            const name = document.getElementById('reg-name').value;
-            const email = document.getElementById('reg-email').value;
+            const name = document.getElementById('reg-name').value.trim();
+            const email = document.getElementById('reg-email').value.trim();
+            const phone = document.getElementById('reg-phone').value.trim();
+            const password = document.getElementById('reg-pass').value;
+            const errBox = document.getElementById('register-error-msg');
+
+            if (password.length < 8) {
+                errBox.innerText = 'Mật khẩu phải có ít nhất 8 ký tự!';
+                errBox.classList.remove('hidden');
+                return;
+            }
+            if (accounts.some(acc => acc.email.toLowerCase() === email.toLowerCase())) {
+                errBox.innerText = 'Email này đã được đăng ký trong hệ thống!';
+                errBox.classList.remove('hidden');
+                return;
+            }
+
+            errBox.classList.add('hidden');
+            const newAccount = { name, email, phone, password };
+            accounts.push(newAccount);
+            localStorage.setItem('moto_accounts', JSON.stringify(accounts));
 
             currentUser = { name, email };
             localStorage.setItem('moto_user', JSON.stringify(currentUser));
@@ -1084,9 +1228,24 @@
 
         function handleLogin(e) {
             e.preventDefault();
-            const userVal = document.getElementById('login-user').value;
+            const userVal = document.getElementById('login-user').value.trim();
+            const passVal = document.getElementById('login-pass').value;
+            const errBox = document.getElementById('login-error-msg');
 
-            currentUser = { name: userVal.split('@')[0], email: userVal };
+            const matched = accounts.find(acc =>
+                (acc.email.toLowerCase() === userVal.toLowerCase() || acc.phone === userVal || (userVal === 'admin' && acc.email === 'admin@gmail.com'))
+                && acc.password === passVal
+            );
+
+            if (!matched) {
+                errBox.innerText = 'Tài khoản hoặc mật khẩu không chính xác!';
+                errBox.classList.remove('hidden');
+                showToast('Tài khoản hoặc mật khẩu không chính xác!', 'warning');
+                return;
+            }
+
+            errBox.classList.add('hidden');
+            currentUser = { name: matched.name, email: matched.email };
             localStorage.setItem('moto_user', JSON.stringify(currentUser));
             renderAuthSection();
             showPage('home-page');
@@ -1097,6 +1256,7 @@
             currentUser = null;
             localStorage.removeItem('moto_user');
             renderAuthSection();
+            showPage('home-page');
             showToast('Đã đăng xuất tài khoản.', 'info');
         }
 
@@ -1106,19 +1266,125 @@
             if (currentUser) {
                 container.innerHTML = `
                     <div class="flex items-center gap-2">
-                        <span class="text-xs font-bold text-gray-700 dark:text-gray-200 hidden sm:inline">Hi, ${currentUser.name}</span>
-                        <button onclick="logout()" class="p-2 rounded-lg bg-gray-100 dark:bg-gray-800 text-red-600 hover:bg-gray-200 dark:hover:bg-gray-700 transition" title="Đăng Xuất">
+                        <span id="user-greeting" class="text-xs font-bold text-gray-700 dark:text-gray-200 hidden sm:inline">Hi, ${currentUser.name}</span>
+                        <button id="btn-logout" onclick="logout()" class="p-2 rounded-lg bg-gray-100 dark:bg-gray-800 text-red-600 hover:bg-gray-200 dark:hover:bg-gray-700 transition" title="Đăng Xuất">
                             <i class="fa-solid fa-right-from-bracket"></i>
                         </button>
                     </div>
                 `;
             } else {
                 container.innerHTML = `
-                    <button onclick="showPage('auth-page')" class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white font-bold text-xs rounded-lg transition shadow">
+                    <button id="btn-open-auth" onclick="showPage('auth-page')" class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white font-bold text-xs rounded-lg transition shadow">
                         Đăng Nhập
                     </button>
                 `;
             }
+        }
+
+        // ================= PRODUCT CRUD MANAGEMENT =================
+        function saveProductsState() {
+            localStorage.setItem('moto_products', JSON.stringify(PRODUCTS));
+            renderHomeProducts();
+            renderCatalogProducts(getFilteredProducts());
+            renderProductTable();
+        }
+
+        function showProductAlert(message) {
+            const alertEl = document.getElementById('product-alert-msg');
+            if (alertEl) {
+                alertEl.innerText = message;
+                alertEl.classList.remove('hidden');
+            }
+            showToast(message, 'success');
+        }
+
+        function renderProductTable() {
+            const tbody = document.getElementById('product-table-body');
+            const countEl = document.getElementById('product-total-count');
+            if (!tbody) return;
+            if (countEl) countEl.innerText = PRODUCTS.length;
+
+            tbody.innerHTML = PRODUCTS.map(p => `
+                <tr data-product-id="${p.id}" class="hover:bg-gray-50 dark:hover:bg-gray-700/40 transition">
+                    <td class="py-3 px-2 font-bold text-gray-500">#${p.id}</td>
+                    <td class="py-3 px-2 font-bold">${p.name}</td>
+                    <td class="py-3 px-2">${p.brand}</td>
+                    <td class="py-3 px-2"><span class="px-2 py-0.5 bg-gray-100 dark:bg-gray-700 rounded-full text-xs font-semibold">${p.category}</span></td>
+                    <td class="py-3 px-2 font-bold text-red-600 dark:text-red-400">${formatVND(p.price)}</td>
+                    <td class="py-3 px-2 text-right space-x-2">
+                        <button type="button" onclick="editProduct(${p.id})" class="btn-edit-product px-2.5 py-1 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-lg transition" data-id="${p.id}">Sửa</button>
+                        <button type="button" onclick="deleteProduct(${p.id})" class="btn-delete-product px-2.5 py-1 bg-red-600 hover:bg-red-700 text-white text-xs font-bold rounded-lg transition" data-id="${p.id}">Xóa</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function handleSaveProduct(e) {
+            e.preventDefault();
+            const idVal = document.getElementById('prod-id').value;
+            const name = document.getElementById('prod-name').value.trim();
+            const brand = document.getElementById('prod-brand').value;
+            const category = document.getElementById('prod-category').value;
+            const price = parseInt(document.getElementById('prod-price').value, 10);
+            const cc = document.getElementById('prod-cc').value.trim();
+            const year = parseInt(document.getElementById('prod-year').value, 10);
+
+            if (idVal) {
+                const idx = PRODUCTS.findIndex(p => p.id === parseInt(idVal, 10));
+                if (idx > -1) {
+                    PRODUCTS[idx] = { ...PRODUCTS[idx], name, brand, category, price, cc, year };
+                    saveProductsState();
+                    resetProductForm();
+                    showProductAlert(`Cập nhật sản phẩm "${name}" thành công!`);
+                }
+            } else {
+                const nextId = PRODUCTS.length > 0 ? Math.max(...PRODUCTS.map(p => p.id)) + 1 : 1;
+                PRODUCTS.push({
+                    id: nextId,
+                    name,
+                    brand,
+                    category,
+                    price,
+                    odo: '0 km',
+                    cc,
+                    year,
+                    gearbox: '6 cấp',
+                    image: 'https://images.unsplash.com/photo-1558981806-ec527fa84c39?auto=format&fit=crop&w=800&q=80'
+                });
+                saveProductsState();
+                resetProductForm();
+                showProductAlert(`Thêm sản phẩm "${name}" thành công!`);
+            }
+        }
+
+        function editProduct(id) {
+            const p = PRODUCTS.find(item => item.id === id);
+            if (!p) return;
+            document.getElementById('prod-id').value = p.id;
+            document.getElementById('prod-name').value = p.name;
+            document.getElementById('prod-brand').value = p.brand;
+            document.getElementById('prod-category').value = p.category;
+            document.getElementById('prod-price').value = p.price;
+            document.getElementById('prod-cc').value = p.cc;
+            document.getElementById('prod-year').value = p.year;
+            document.getElementById('product-form-title').innerText = 'Cập Nhật Xe #' + p.id;
+        }
+
+        function deleteProduct(id) {
+            const p = PRODUCTS.find(item => item.id === id);
+            if (!p) return;
+            PRODUCTS = PRODUCTS.filter(item => item.id !== id);
+            saveProductsState();
+            showProductAlert(`Xóa sản phẩm "${p.name}" thành công!`);
+        }
+
+        function resetProductForm() {
+            const form = document.getElementById('form-product');
+            if (form) form.reset();
+            const idEl = document.getElementById('prod-id');
+            if (idEl) idEl.value = '';
+            const titleEl = document.getElementById('product-form-title');
+            if (titleEl) titleEl.innerText = 'Thêm Xe Mới';
         }
 
         // ================= UTILITIES & HELPERS =================
@@ -1187,6 +1453,5 @@
             }, 1000);
         }
     </script>
-    <script src="assignment.js"></script>
 </body>
 </html>
