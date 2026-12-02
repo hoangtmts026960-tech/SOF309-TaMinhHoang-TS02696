@@ -590,7 +590,7 @@
         let qrTimerInterval = null;
 
         // ================= INITIALIZATION =================
-        window.onload = function() {
+        document.addEventListener('DOMContentLoaded', function() {
             renderAuthSection();
             updateCartBadge();
             updateWishlistBadge();
@@ -611,7 +611,7 @@
             if (initialHash && document.getElementById(initialHash)) {
                 showPage(initialHash);
             }
-        };
+        });
 
         // Scroll listener for back to top
         window.onscroll = function() {
