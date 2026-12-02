@@ -3,169 +3,201 @@
 > **Môn học:** SOF309 – Kiểm thử nâng cao cùng AI  
 > **Giảng viên hướng dẫn:** ThS. Trần Quang Bình (binhtq7 - Thầy Mười Giáo)  
 > **QA Lead / Sinh viên thực hiện:** Tạ Minh Hoàng (MSSV: TS02696 | Lớp: SD21307)  
-> **Phiên bản:** 2.0 (Cập nhật đồng bộ toàn diện Tuần 2 & Lab 2 Kế thừa)  
-> **Kỹ thuật thiết kế cốt lõi:** Phân vùng tương đương (Equivalence Partitioning - EP) & Phân tích giá trị biên (Boundary Value Analysis - BVA)  
-> **Khung kiểm thử:** JUnit 5 (Jupiter Engine) cho Controllers | JUnit 4 (Vintage Engine) cho Lab 2 | Selenium WebDriver 4 POM cho UI.
+> **Phiên bản:** 3.0 (Cập nhật đồng bộ hoàn chỉnh từ Tuần 1 đến Tuần 4)  
+> **Kỹ thuật thiết kế:** Phân vùng tương đương (EP), Phân tích giá trị biên (BVA), Parameterized Testing, Exception Testing, Data-Driven (`@DataProvider`), Groups & Dependencies (`dependsOnMethods`), `ITestListener` Screenshot.  
+> **Khung kiểm thử:** JUnit 5 (Y3) | JUnit 4 (Lab 2) | Selenium WebDriver 4 POM & TestNG 7.10.2 (Y4).
 
 ---
 
-## 📌 PHẦN I. TEST CASES KIỂM THỬ CONTROLLER BACKEND (JUNIT 5 - Y3)
+## 📊 TỔNG QUAN PHÂN BỔ KỊCH BẢN KIỂM THỬ
 
-*Quy ước kỹ thuật:*
-* `@ParameterizedTest` + `@CsvSource`: Nạp đa bộ dữ liệu kiểm tra phân vùng và giá trị biên form.
-* `assertThrows()`: Kiểm thử ném ngoại lệ nghiệp vụ chính xác khi gặp dữ liệu vi phạm.
-* `@Timeout`: Đảm bảo thời gian phản hồi không vượt ngưỡng cho phép ($\le 2$ giây).
+| Phần | Phạm vi & Công cụ | Class / Suite thực thi | Tổng lượt chạy | Kết quả |
+| :---: | :--- | :--- | :---: | :---: |
+| **Phần I** | Unit Test Controller Backend (**JUnit 5 - Tuần 2**) | `AuthControllerTest`, `CartControllerTest`, `ProductControllerTest`, `SampleControllerTest` | 55 tests | **100% Pass** |
+| **Phần II** | Kiểm thử Đơn vị & Test Suite (**JUnit 4 - Lab 2**) | `MathFuncTest`, `SuiteTest1/2`, `JunitAnnotationsExample`, `DiemHocSinhTest`, `XetHocLucTest` | 27 tests | **100% Pass** *(1 `@Ignore`)* |
+| **Phần III** | Automation UI (**Selenium POM + TestNG - Tuần 3 & 4**) | `LoginTest`, `CrudTest`, `TestListener` (`testng.xml`) | 10 tests | **100% Pass** |
+| **Phần IV** | Kịch bản kiểm thử Giao diện Mở rộng (UI Functional) | Catalog, Wishlist, Cart, VietQR Modal, Mini Game 3x3, Theme | 17 cases | **Đã đặc tả** |
 
-### 1. Phân hệ Xác thực Tài khoản (`AuthControllerTest`)
+---
 
-| Test Case ID | Hàm kiểm thử | Kỹ thuật (EP/BVA) | Loại (Pos/Neg) | Mô tả mục tiêu kiểm thử | Dữ liệu kiểm thử (Test Data) | Các bước kiểm thử (Test Steps) | Kết quả mong đợi (Expected) | Trạng thái |
+## 📌 PHẦN I. TEST CASES KIỂM THỬ CONTROLLER BACKEND (JUNIT 5 - TUẦN 2 / Y3)
+
+### 1.1. Phân hệ Xác thực & Đăng ký Tài khoản (`AuthControllerTest`)
+
+| Test Case ID | Hàm kiểm thử | Kỹ thuật | Loại | Mô tả mục tiêu kiểm thử | Dữ liệu kiểm thử (Test Data) | Các bước thực hiện | Kết quả mong đợi (Expected) | Trạng thái |
 | :---: | :--- | :---: | :---: | :--- | :--- | :--- | :--- | :---: |
-| **TC_CTRL_AUTH_01** | `authenticate()` | EP | Positive | Đăng nhập thành công với tài khoản quản trị mặc định | `username = "admin@gmail.com"`<br>`password = "123456"` | 1. Gọi `authController.authenticate(username, password)`<br>2. So sánh kết quả boolean | Trả về `true`, xác thực hợp lệ | **Pass** |
-| **TC_CTRL_AUTH_02** | `authenticate()` | EP | Negative | Đăng nhập thất bại khi nhập sai mật khẩu | `username = "admin@gmail.com"`<br>`password = "sai_pass_123"` | 1. Gọi `authController.authenticate(username, password)`<br>2. So sánh kết quả boolean | Trả về `false`, từ chối đăng nhập | **Pass** |
-| **TC_CTRL_AUTH_03** | `authenticate()` | EP | Negative | Đăng nhập thất bại khi tài khoản chưa từng tồn tại | `username = "chuadangky@domain.com"`<br>`password = "123456"` | 1. Gọi `authController.authenticate(...)`<br>2. So sánh kết quả boolean | Trả về `false`, từ chối đăng nhập | **Pass** |
-| **TC_CTRL_AUTH_04** | `authenticate()` | EP/BVA | Negative | Đăng nhập thất bại khi để trống username hoặc password | • `username = "", password = "123"`<br>• `username = "admin", password = ""` | 1. Gọi xác thực với các chuỗi rỗng<br>2. Kiểm tra kết quả | Trả về `false` trong mọi trường hợp trống | **Pass** |
-| **TC_CTRL_AUTH_05** | `register()` | EP | Positive | Đăng ký tài khoản mới thành công với dữ liệu hợp lệ | • Tên: `"Tạ Minh Hoàng"`<br>• Email: `"hoangtm@fpt.edu.vn"`<br>• SĐT: `"0901234567"`<br>• Pass: `"Pass@1234"` | 1. Gọi `authController.register(name, email, phone, pass)`<br>2. Kiểm tra tài khoản trong hệ thống | Trả về `true`, lưu tài khoản thành công | **Pass** |
-| **TC_CTRL_AUTH_06** | `register()` | BVA | Negative (Exception) | Ném `IllegalArgumentException` khi họ tên rỗng hoặc $< 2$ ký tự | • `name = ""` (0 ký tự)<br>• `name = "A"` (1 ký tự)<br>• `name = "   "` (khoảng trắng) | 1. Truyền họ tên vi phạm biên độ dài<br>2. Dùng `assertThrows(IllegalArgumentException.class, ...)` | Ném chính xác `IllegalArgumentException` | **Pass** |
-| **TC_CTRL_AUTH_07** | `register()` | EP | Parameterized | Kiểm tra các phân vùng định dạng Email RFC bằng `@ParameterizedTest` | • `'hoang@fpt.edu.vn', true`<br>• `'hoangfpt.edu.vn', false` (thiếu @)<br>• `'hoang@', false` (thiếu domain)<br>• `'@gmail.com', false` (thiếu user)<br>• `'hoang@com', false` (TLD không hợp lệ) | 1. Chạy lặp qua `@CsvSource`<br>2. Gọi validation email trong `register`<br>3. `assertEquals(expected, actual)` | Chỉ email chuẩn RFC trả về `true`, các định dạng lỗi trả về `false` | **Pass** |
-| **TC_CTRL_AUTH_08** | `register()` | EP/BVA | Parameterized | Kiểm tra số điện thoại chuẩn 10 chữ số đầu số Việt Nam bằng `@ParameterizedTest` | • `'090123456', false` (9 số - thiếu)<br>• `'0901234567', true` (10 số đầu 09 - hợp lệ)<br>• `'0381234567', true` (10 số đầu 03 - hợp lệ)<br>• `'09012345678', false` (11 số - thừa)<br>• `'0123456789', false` (đầu số 01 không hợp lệ)<br>• `'090abc1234', false` (chứa chữ) | 1. Chạy lặp qua `@CsvSource`<br>2. Kiểm tra Regex đầu số và độ dài<br>3. `assertEquals(expected, actual)` | Chỉ SĐT đủ 10 chữ số với đầu `03,05,07,08,09` trả về `true` | **Pass** |
-| **TC_CTRL_AUTH_09** | `register()` | BVA | Parameterized | Kiểm tra giá trị biên độ dài mật khẩu $[8, 32]$ ký tự bằng `@ParameterizedTest` | • `'user1', '1234567', false` (7 ký tự - dưới biên)<br>• `'user2', '12345678', true` (8 ký tự - biên dưới)<br>• `'user3', 'a'.repeat(32), true` (32 ký tự - biên trên)<br>• `'user4', 'a'.repeat(33), false` (33 ký tự - vượt biên) | 1. Chạy lặp qua `@CsvSource`<br>2. Gọi `register(name, email, phone, pass)`<br>3. Kiểm tra kết quả | Điểm biên 7 và 33 ký tự báo lỗi; điểm biên 8 và 32 ký tự thành công | **Pass** |
-| **TC_CTRL_AUTH_10** | `register()` | EP | Negative (Exception) | Ném `DuplicateUserException` khi đăng ký email đã tồn tại | `email = "admin@gmail.com"` (hoặc email đã đăng ký) | 1. Đăng ký email lần 1 thành công<br>2. Đăng ký lại chính email đó<br>3. Dùng `assertThrows(DuplicateUserException.class)` | Ném chính xác `DuplicateUserException` với thông điệp báo email đã tồn tại | **Pass** |
-| **TC_CTRL_AUTH_11** | `authenticate()` | Non-Functional | Timeout | Đảm bảo xác thực không bị treo lặp vô tận, phản hồi trong 2s | `username = "admin@gmail.com"`<br>`password = "123456"` | 1. Gắn nhãn `@Timeout(value = 2, unit = TimeUnit.SECONDS)`<br>2. Thực hiện gọi hàm xác thực | Thực thi hoàn tất dưới 2000ms | **Pass** |
+| **TC_CTRL_AUTH_01** | `authenticate()` | EP | Positive | Đăng nhập thành công với tài khoản quản trị mặc định | `user = "admin@gmail.com"`<br>`pass = "123456"` | 1. Gọi `authController.authenticate(user, pass)`<br>2. Kiểm tra giá trị boolean | Trả về `true`, xác thực hợp lệ | **Pass** |
+| **TC_CTRL_AUTH_02** | `authenticate()` | EP | Negative | Đăng nhập thất bại khi nhập sai mật khẩu | `user = "admin@gmail.com"`<br>`pass = "mat_khau_sai_123"` | 1. Gọi `authController.authenticate(user, pass)`<br>2. Kiểm tra kết quả | Trả về `false`, từ chối đăng nhập | **Pass** |
+| **TC_CTRL_AUTH_03** | `authenticate()` | EP | Negative | Đăng nhập thất bại khi tài khoản chưa đăng ký | `user = "chuadangky@domain.com"`<br>`pass = "123456"` | 1. Gọi `authController.authenticate(user, pass)`<br>2. So sánh kết quả | Trả về `false`, từ chối đăng nhập | **Pass** |
+| **TC_CTRL_AUTH_04** | `validateRegister()` | EP / BVA | Parameterized | Kiểm tra validation form đăng ký bằng `@ParameterizedTest` + `@CsvSource` | • `'', 'password123'` $\rightarrow$ `false`<br>• `'user', 'password123'` $\rightarrow$ `false`<br>• `'validUser', '123'` $\rightarrow$ `false`<br>• `'validUser', 'Pass@1234'` $\rightarrow$ `true` | 1. Chạy `@ParameterizedTest` qua `@CsvSource`<br>2. Gọi `validateRegister(username, password)`<br>3. `assertEquals(expected, actual)` | Khớp chính xác kết quả hợp lệ / không hợp lệ của cả 4 bộ dữ liệu biên | **Pass** |
+| **TC_CTRL_AUTH_05** | `register()` | BVA | Parameterized | Kiểm tra biên độ dài mật khẩu $[8, 32]$ ký tự | • 7 ký tự (`Min - 1`) $\rightarrow$ `false`<br>• 8 ký tự (`Min`) $\rightarrow$ `true`<br>• 32 ký tự (`Max`) $\rightarrow$ `true`<br>• 33 ký tự (`Max + 1`) $\rightarrow$ `false` | 1. Nạp 4 mốc biên qua `@CsvSource`<br>2. Gọi `register(...)`<br>3. `assertEquals()` | 7 và 33 ký tự trả về `false`; 8 và 32 ký tự trả về `true` | **Pass** |
+| **TC_CTRL_AUTH_06** | `register()` | EP | Parameterized | Phân vùng tương đương định dạng Email chuẩn RFC | • `'hoangtm@fpt.edu.vn'` $\rightarrow$ `true`<br>• `'user.name+tag@gmail.com'` $\rightarrow$ `true`<br>• `'hoangfpt.edu.vn'` (thiếu `@`) $\rightarrow$ `false`<br>• `'hoang@'`, `'@domain.com'`, `''` $\rightarrow$ `false` | 1. Chạy lặp `@CsvSource`<br>2. Gọi `register(...)`<br>3. So sánh kết quả | Chỉ các email đúng chuẩn RFC trả về `true` | **Pass** |
+| **TC_CTRL_AUTH_07** | `register()` | EP / BVA | Parameterized | Kiểm tra số điện thoại 10 chữ số đầu số Việt Nam (`03, 05, 07, 08, 09`) | • 9 số (`'090123456'`) $\rightarrow$ `false`<br>• 10 số hợp lệ (`'0901234567'`, `'038...'`) $\rightarrow$ `true`<br>• 11 số (`'09012345678'`) $\rightarrow$ `false`<br>• Đầu số lạ `'0123456789'`, chứa chữ `'090abc1234'` $\rightarrow$ `false` | 1. Chạy lặp `@CsvSource`<br>2. Kiểm tra Regex SĐT<br>3. `assertEquals()` | Chỉ SĐT đúng 10 số thuộc đầu số hợp lệ trả về `true` | **Pass** |
+| **TC_CTRL_AUTH_08** | `registerExistingAccount()` | EP | Negative (Exception) | Ném `DuplicateUserException` khi đăng ký tài khoản đã tồn tại | `username = "admin"` | 1. Gọi `registerExistingAccount("admin")`<br>2. Kiểm tra bằng `assertThrows(DuplicateUserException.class)` | Ném chính xác `DuplicateUserException` | **Pass** |
+| **TC_CTRL_AUTH_09** | `register()` | BVA | Negative (Exception) | Ném `IllegalArgumentException` khi họ tên rỗng hoặc $< 2$ ký tự | `name = ""` hoặc `name = "A"` | 1. Truyền họ tên vi phạm độ dài biên<br>2. Dùng `assertThrows(IllegalArgumentException.class)` | Ném chính xác `IllegalArgumentException` | **Pass** |
+| **TC_CTRL_AUTH_10** | `authenticate()` | Non-Functional | Timeout | Kiểm tra thời gian xác thực hoàn tất dưới 2 giây | `user = "admin@gmail.com"`<br>`pass = "123456"` | 1. Gắn `@Timeout(value = 2, unit = TimeUnit.SECONDS)`<br>2. Gọi `authenticate(...)` | Hoàn tất dưới `2000ms`, không bị treo vòng lặp | **Pass** |
 
 ---
 
-### 2. Phân hệ Quản lý Giỏ Hàng (`CartControllerTest`)
+### 1.2. Phân hệ Giỏ Hàng & Mã Giảm Giá (`CartControllerTest`)
 
-| Test Case ID | Hàm kiểm thử | Kỹ thuật (EP/BVA) | Loại (Pos/Neg) | Mô tả mục tiêu kiểm thử | Dữ liệu kiểm thử (Test Data) | Các bước kiểm thử (Test Steps) | Kết quả mong đợi (Expected) | Trạng thái |
+| Test Case ID | Hàm kiểm thử | Kỹ thuật | Loại | Mô tả mục tiêu kiểm thử | Dữ liệu kiểm thử (Test Data) | Các bước thực hiện | Kết quả mong đợi (Expected) | Trạng thái |
 | :---: | :--- | :---: | :---: | :--- | :--- | :--- | :--- | :---: |
-| **TC_CTRL_CART_01** | `addItem()` | EP | Positive | Thêm sản phẩm hợp lệ vào giỏ với số lượng $> 0$ | `productId = 1L`, `quantity = 1` | 1. Khởi tạo giỏ rỗng<br>2. Gọi `cartController.addItem(1L, 1)`<br>3. Kiểm tra danh sách giỏ | Giỏ chứa 1 sản phẩm, số lượng = 1 | **Pass** |
-| **TC_CTRL_CART_02** | `addItem()` | EP | Positive | Thêm sản phẩm đã có trong giỏ sẽ tăng dồn số lượng | `productId = 1L`, thêm 2 lần: `qty1 = 1`, `qty2 = 2` | 1. Thêm sản phẩm 1 với số lượng 1<br>2. Thêm tiếp sản phẩm 1 với số lượng 2<br>3. Kiểm tra số lượng | Giỏ vẫn chỉ có 1 mặt hàng, tổng `quantity = 3` | **Pass** |
-| **TC_CTRL_CART_03** | `addItem()` | BVA | Negative (Exception) | Ném `InvalidQuantityException` khi thêm số lượng biên $\le 0$ | • `quantity = 0`<br>• `quantity = -1`<br>• `quantity = -5` | 1. Gọi `addItem(1L, qty)` qua `@ParameterizedTest`<br>2. Bắt bằng `assertThrows(InvalidQuantityException.class)` | Ném `InvalidQuantityException`, từ chối thêm vào giỏ | **Pass** |
-| **TC_CTRL_CART_04** | `addItem()` | EP | Negative (Exception) | Ném `ProductNotFoundException` khi mã sản phẩm không tồn tại | `productId = 99999L` | 1. Gọi `addItem(99999L, 1)`<br>2. Bắt bằng `assertThrows(ProductNotFoundException.class)` | Ném `ProductNotFoundException` | **Pass** |
-| **TC_CTRL_CART_05** | `calculateSubtotal()` | EP | Positive | Tính tổng tiền tạm tính cho nhiều sản phẩm với đơn giá khác nhau | • Xe 1: Giá 949.000.000đ, Qty = 1<br>• Xe 2: Giá 729.000.000đ, Qty = 2 | 1. Thêm 2 mặt hàng vào giỏ<br>2. Gọi `calculateSubtotal()`<br>3. So sánh kết quả | Trả về chính xác $2.407.000.000$ VNĐ | **Pass** |
-| **TC_CTRL_CART_06** | `applyCoupon()` | EP | Positive | Áp dụng mã `MOTO10` tính chiết khấu 10% chính xác | `code = "MOTO10"`, `subtotal = 1.000.000.000đ` | 1. Gọi `applyCoupon(code, subtotal)`<br>2. So sánh số tiền chiết khấu | Trả về 100.000.000 VNĐ (10% của 1 tỷ); Tổng thanh toán còn 900.000.000 VNĐ | **Pass** |
-| **TC_CTRL_CART_07** | `applyCoupon()` | EP | Positive | Áp dụng mã `moto10` hoặc có khoảng trắng tự động trim/uppercase | • `code = "moto10"`<br>• `code = "  MOTO10  "` | 1. Truyền chuỗi chữ thường và có khoảng trắng<br>2. Kiểm tra kết quả | Hệ thống tự xử lý và áp dụng thành công mức giảm 10% | **Pass** |
-| **TC_CTRL_CART_08** | `applyCoupon()` | EP | Negative (Exception) | Ném `InvalidCouponException` khi nhập mã không tồn tại | `code = "DISCOUNT50"` hoặc `"MOTO20"` | 1. Gọi `applyCoupon("DISCOUNT50", 1000000000)`<br>2. Dùng `assertThrows(InvalidCouponException.class)` | Ném `InvalidCouponException`, không giảm giá | **Pass** |
-| **TC_CTRL_CART_09** | `applyCoupon()` | BVA | Boundary | Truyền mã giảm giá rỗng hoặc null không áp dụng giảm | `code = ""` hoặc `code = null` | 1. Gọi `applyCoupon("", 1000000000)`<br>2. Kiểm tra giá trị chiết khấu | Trả về `0.0` VNĐ | **Pass** |
-| **TC_CTRL_CART_10** | `updateQuantity()` | BVA | Positive | Cập nhật số lượng tại điểm biên giảm về 0 tự động xóa sản phẩm | `productId = 1L`, hiện tại `qty = 1`, `delta = -1` | 1. Cho giỏ có 1 sản phẩm số lượng 1<br>2. Gọi `updateQuantity(1L, -1)`<br>3. Kiểm tra số lượng phần tử giỏ | Sản phẩm tự động bị xóa, giỏ hàng về rỗng (`getItemCount() == 0`) | **Pass** |
-| **TC_CTRL_CART_11** | `setQuantity()` | EP | Positive | Đặt trực tiếp số lượng hợp lệ cho sản phẩm | `productId = 1L`, `quantity = 5` | 1. Gọi `setQuantity(1L, 5)`<br>2. Kiểm tra số lượng | Số lượng sản phẩm cập nhật thành 5 | **Pass** |
-| **TC_CTRL_CART_12** | `setQuantity()` | BVA | Boundary | Đặt số lượng $\le 0$ qua `setQuantity` tự động xóa sản phẩm | `productId = 1L`, `quantity = 0` | 1. Gọi `setQuantity(1L, 0)`<br>2. Kiểm tra giỏ hàng | Sản phẩm tự động bị loại bỏ khỏi giỏ | **Pass** |
-| **TC_CTRL_CART_13** | `clearCart()` | EP | Positive | Xóa toàn bộ giỏ hàng | Giỏ đang chứa nhiều sản phẩm | 1. Gọi `cartController.clearCart()`<br>2. Kiểm tra giỏ hàng | Giỏ hàng rỗng hoàn toàn (`getItemCount() == 0`), subtotal về 0 | **Pass** |
+| **TC_CTRL_CART_01** | `addItem()` | EP | Positive | Thêm sản phẩm hợp lệ vào giỏ với số lượng $> 0$ | `productId = 1L`, `quantity = 1` | 1. Khởi tạo giỏ rỗng<br>2. Gọi `addItem(1L, 1)`<br>3. Kiểm tra kích thước giỏ | Giỏ có 1 sản phẩm ID = 1, `quantity = 1` | **Pass** |
+| **TC_CTRL_CART_02** | `addItem()` | EP | Positive | Thêm sản phẩm đã tồn tại trong giỏ sẽ cộng dồn số lượng | `productId = 1L`, thêm `qty = 1` rồi `qty = 2` | 1. Thêm 2 lần cùng 1 sản phẩm<br>2. Kiểm tra số lượng | Vẫn 1 mặt hàng trong giỏ, tổng `quantity = 3` | **Pass** |
+| **TC_CTRL_CART_03** | `addItem()` | BVA | Parameterized (Exception) | Ném `InvalidQuantityException` khi thêm số lượng $\le 0$ | `quantity = 0`, `-1`, `-5` | 1. Chạy `@ParameterizedTest` qua `@CsvSource`<br>2. Dùng `assertThrows(InvalidQuantityException.class)` | Ném `InvalidQuantityException`, không thêm vào giỏ | **Pass** |
+| **TC_CTRL_CART_04** | `addItem()` | EP | Negative (Exception) | Ném `ProductNotFoundException` khi ID sản phẩm không tồn tại | `productId = 99999L`, `quantity = 1` | 1. Gọi `addItem(99999L, 1)`<br>2. Bắt bằng `assertThrows()` | Ném chính xác `ProductNotFoundException` | **Pass** |
+| **TC_CTRL_CART_05** | `calculateSubtotal()` | EP | Positive | Tính đúng tổng tạm tính cho nhiều mặt hàng | • Xe 1: 949.000.000đ (`qty = 1`)<br>• Xe 2: 729.000.000đ (`qty = 2`) | 1. Thêm 2 xe vào giỏ<br>2. Gọi `calculateSubtotal()` | Trả về chính xác `2.407.000.000` VNĐ | **Pass** |
+| **TC_CTRL_CART_06** | `applyCoupon()` | EP | Positive | Áp dụng mã `MOTO10` giảm 10% (hỗ trợ trim/không phân biệt hoa thường) | `code = "MOTO10"`, `"moto10"`, `"  MOTO10  "`<br>`subtotal = 1.000.000.000` | 1. Gọi `applyCoupon(code, subtotal)`<br>2. Kiểm tra chiết khấu & tổng tiền | Chiết khấu `100.000.000` VNĐ; tổng thanh toán `900.000.000` VNĐ | **Pass** |
+| **TC_CTRL_CART_07** | `applyCoupon()` | EP | Negative (Exception) | Ném `InvalidCouponException` khi nhập mã giảm giá sai | `code = "DISCOUNT50"` / `"MOTO20"` | 1. Gọi `applyCoupon(code, subtotal)`<br>2. Bắt bằng `assertThrows()` | Ném chính xác `InvalidCouponException` | **Pass** |
+| **TC_CTRL_CART_08** | `updateQuantity()` | BVA | Positive | Giảm số lượng về biên `0` tự động xóa sản phẩm khỏi giỏ | `productId = 1L`, `qty = 1`, `delta = -1` | 1. Thêm sản phẩm số lượng 1<br>2. Gọi `updateQuantity(1L, -1)` | Sản phẩm bị gỡ khỏi giỏ, `getItemCount() == 0` | **Pass** |
+| **TC_CTRL_CART_09** | `setQuantity()` / `clearCart()` | BVA / EP | Positive | Đặt số lượng $\le 0$ tự xóa món; xóa toàn bộ giỏ hàng về 0 | `quantity = 0` và `clearCart()` | 1. Gọi `setQuantity(1L, 0)`<br>2. Gọi `clearCart()` | Giỏ hàng rỗng hoàn toàn, `subtotal = 0` | **Pass** |
 
 ---
 
-### 3. Phân hệ Danh mục & Lọc Sản Phẩm (`ProductControllerTest`)
+### 1.3. Phân hệ Danh mục & Lọc Sản phẩm (`ProductControllerTest`)
 
-| Test Case ID | Hàm kiểm thử | Kỹ thuật (EP/BVA) | Loại (Pos/Neg) | Mô tả mục tiêu kiểm thử | Dữ liệu kiểm thử (Test Data) | Các bước kiểm thử (Test Steps) | Kết quả mong đợi (Expected) | Trạng thái |
+| Test Case ID | Hàm kiểm thử | Kỹ thuật | Loại | Mô tả mục tiêu kiểm thử | Dữ liệu kiểm thử (Test Data) | Các bước thực hiện | Kết quả mong đợi (Expected) | Trạng thái |
 | :---: | :--- | :---: | :---: | :--- | :--- | :--- | :--- | :---: |
-| **TC_CTRL_PROD_01** | `getAllProducts()` | EP | Positive | Lấy danh sách toàn bộ xe mô tô trong hệ thống | Dữ liệu khởi tạo mặc định | 1. Gọi `productController.getAllProducts()`<br>2. Kiểm tra kích thước danh sách | Trả về danh sách gồm 12 mẫu xe mô tô phân khối lớn | **Pass** |
-| **TC_CTRL_PROD_02** | `getProductById()` | EP | Positive | Lấy thông tin chi tiết xe theo ID hợp lệ | `id = 1L` | 1. Gọi `getProductById(1L)`<br>2. So sánh tên xe | Trả về đúng xe `"BMW S1000RR 2024"`, giá 949.000.000đ | **Pass** |
-| **TC_CTRL_PROD_03** | `getProductById()` | EP | Negative | Lấy thông tin xe với ID không tồn tại | `id = 9999L` | 1. Gọi `getProductById(9999L)`<br>2. Kiểm tra kết quả | Trả về `null` | **Pass** |
-| **TC_CTRL_PROD_04** | `searchByName()` | EP | Positive | Tìm kiếm xe không phân biệt chữ hoa, chữ thường và chuỗi con | • `keyword = "bmw"`<br>• `keyword = "DUCATI"`<br>• `keyword = "s1000rr"` | 1. Gọi `searchByName(keyword)`<br>2. Kiểm tra các phần tử trả về | 100% kết quả trả về chứa từ khóa tương ứng trong tên xe | **Pass** |
-| **TC_CTRL_PROD_05** | `filterByCategory()` | EP | Positive | Lọc danh sách theo phân khúc Dòng xe | `category = "Sportbike"` | 1. Gọi `filterByCategory("Sportbike")`<br>2. Kiểm tra thuộc tính `category` | Tất cả xe trả về đều có dòng xe `"Sportbike"` | **Pass** |
-| **TC_CTRL_PROD_06** | `filterByBrand()` | EP | Positive | Lọc danh sách theo Thương hiệu sản xuất | `brand = "Kawasaki"` | 1. Gọi `filterByBrand("Kawasaki")`<br>2. Kiểm tra thuộc tính `brand` | Tất cả xe trả về đều mang thương hiệu `"Kawasaki"` | **Pass** |
-| **TC_CTRL_PROD_07** | `filterCompound()` | EP | Positive | Lọc kết hợp 3 điều kiện: Tên AND Dòng xe AND Hãng | • Keyword: `"Ninja"`<br>• Category: `"Sportbike"`<br>• Brand: `"Kawasaki"` | 1. Gọi hàm lọc kết hợp<br>2. Kiểm tra kết quả | Trả về chính xác mẫu xe `"Kawasaki Ninja ZX-10R"` | **Pass** |
-| **TC_CTRL_PROD_08** | `sortProducts()` | EP | Parameterized | Sắp xếp giá tăng dần (`asc`) và giảm dần (`desc`) bằng `@ParameterizedTest` | • `'asc', true`<br>• `'desc', true` | 1. Chạy lặp qua `@CsvSource`<br>2. Gọi `sortProducts(list, order)`<br>3. Kiểm tra tính đơn điệu của mảng giá | Với `'asc'`: $Price_i \le Price_{i+1}$; Với `'desc'`: $Price_i \ge Price_{i+1}$ | **Pass** |
+| **TC_CTRL_PROD_01** | `filterByCategory()` | EP | Positive | Lọc danh sách xe theo phân khúc `Sportbike` | `category = "Sportbike"` | 1. Gọi `filterByCategory("Sportbike")`<br>2. Duyệt từng phần tử kết quả | Danh sách không rỗng; 100% xe trả về có `category == "Sportbike"` | **Pass** |
+| **TC_CTRL_PROD_02** | `filterByBrand()` | EP | Positive | Lọc danh sách xe theo thương hiệu `BMW` | `brand = "BMW"` | 1. Gọi `filterByBrand("BMW")`<br>2. Kiểm tra thuộc tính `brand` | 100% xe trả về thuộc hãng `BMW` | **Pass** |
+| **TC_CTRL_PROD_03** | `searchByName()` | EP | Positive | Tìm kiếm xe không phân biệt hoa thường theo từ khóa con | `keyword = "bmw s1000rr"` | 1. Gọi `searchByName("bmw s1000rr")`<br>2. Kiểm tra kết quả | Trả về đúng 1 xe `"BMW S1000RR 2024"` | **Pass** |
+| **TC_CTRL_PROD_04** | `searchByName()` | EP | Negative | Tìm kiếm từ khóa không tồn tại trả về danh sách rỗng | `keyword = "Xe May Dien Khong Co"` | 1. Gọi `searchByName(keyword)` | Trả về danh sách rỗng (`isEmpty() == true`) | **Pass** |
+| **TC_CTRL_PROD_05** | `sortProducts()` | EP | Parameterized | Sắp xếp giá tăng dần (`asc`) và giảm dần (`desc`) | `'asc'`, `'desc'` | 1. Chạy `@ParameterizedTest` qua `@CsvSource`<br>2. Kiểm tra tính đơn điệu giá | `asc`: $Price_i \le Price_{i+1}$; `desc`: $Price_i \ge Price_{i+1}$ | **Pass** |
+| **TC_CTRL_PROD_06** | `findById()` | EP | Pos / Neg | Tìm xe theo ID hợp lệ và ID không tồn tại | `id = 1L` và `id = 9999L` | 1. Gọi `findById(1L)`<br>2. Gọi `findById(9999L)` | `1L` trả về `BMW S1000RR 2024`; `9999L` trả về `Optional.empty()` | **Pass** |
 
 ---
 
-## 📌 PHẦN II. TEST CASES CHO MODULE LAB 2 THỰC HÀNH (KẾ THỪA NỀN TẢNG)
+## 📌 PHẦN II. TEST CASES THỰC HÀNH NỀN TẢNG (JUNIT 4 - LAB 2 KẾ THỪA)
 
-### 1. Bài 1: Kiểm thử Đơn vị MathFunc (`MathFuncTest`)
+### 2.1. Bài 1: Kiểm thử Toán học (`MathFuncTest`)
 
-| Test Case ID | Hàm kiểm thử | Kỹ thuật (EP/BVA) | Loại (Pos/Neg) | Mô tả mục tiêu kiểm thử | Dữ liệu kiểm thử | Kết quả mong đợi | Trạng thái |
+| Test Case ID | Hàm kiểm thử | Kỹ thuật | Loại | Mô tả mục tiêu kiểm thử | Dữ liệu đầu vào | Kết quả mong đợi | Trạng thái |
 | :---: | :--- | :---: | :---: | :--- | :--- | :--- | :---: |
-| **TC_LAB2_B1_01** | `factorial()` | BVA | Negative (Exception) | Ném `IllegalArgumentException` khi tính giai thừa số âm ($N < 0$) | `number = -1` | Ném `IllegalArgumentException("Number must be greater than zero")` | **Pass** |
-| **TC_LAB2_B1_02** | `factorial()` | BVA | Positive | Tính giai thừa tại điểm biên $N = 0$ | `number = 0` | Trả về `1` | **Pass** |
-| **TC_LAB2_B1_03** | `factorial()` | EP | Positive | Tính giai thừa với số nguyên dương hợp lệ | `number = 5` | Trả về `120` ($5! = 1 \times 2 \times 3 \times 4 \times 5$) | **Pass** |
-| **TC_LAB2_B1_04** | `plus()` | EP | Positive | Thực hiện phép cộng hai số nguyên | `num1 = 1, num2 = 1` | Trả về `2` | **Pass** |
+| **TC_LAB2_B1_01** | `factorial()` | BVA | Negative (Exception) | Ném `IllegalArgumentException` khi $N < 0$ | `number = -1` | Ném `IllegalArgumentException` | **Pass** |
+| **TC_LAB2_B1_02** | `factorial()` | BVA | Positive | Tính giai thừa tại biên $N = 0$ | `number = 0` | Trả về `1` | **Pass** |
+| **TC_LAB2_B1_03** | `factorial()` | EP | Positive | Tính giai thừa số nguyên dương | `number = 5` | Trả về `120` | **Pass** |
+| **TC_LAB2_B1_04** | `plus()` | EP | Ignored (`@Ignore`) | Minh họa bỏ qua ca kiểm thử phép cộng theo đề Lab 2 | `num1 = 1, num2 = 1` | Được đánh dấu `@Ignore` (Skipped chủ động) | **Skipped** |
 
 ---
 
-### 2. Bài 2: Test Suite & Suite Runner (`fpoly.junit`)
+### 2.2. Bài 2: Kiểm thử Test Suite (`SuiteTest1`, `SuiteTest2`, `JunitTest`)
 
-| Test Case ID | Lớp kiểm thử | Mô tả kịch bản | Dữ liệu kiểm thử | Kết quả mong đợi | Trạng thái |
+| Test Case ID | Lớp kiểm thử | Mô tả kịch bản | Dữ liệu đầu vào | Kết quả mong đợi | Trạng thái |
 | :---: | :--- | :--- | :--- | :--- | :---: |
-| **TC_LAB2_B2_01** | `SuiteTest1` | Kiểm thử in thông điệp chuỗi cơ bản từ `JUnitMessage` | `message = "Fpoly"` | Message in ra console `"Fpoly"`, assert chuỗi thành công | **Pass** |
-| **TC_LAB2_B2_02** | `SuiteTest1` | Kiểm thử in thông điệp chào mừng có tiền tố "Hi!" | `message = "Fpoly"` | Message in ra console `"Hi!Fpoly"`, assert thành công | **Pass** |
-| **TC_LAB2_B2_03** | `SuiteTest2` | Kiểm thử in thông điệp chuỗi đặc tả format | `message = "Y"` | In ra `"Suite Test 1 is successful Y"`, assert thành công | **Pass** |
-| **TC_LAB2_B2_04** | `JunitTest` / `SuiteRunner` | Thực thi tập trung toàn bộ Test Suite gom nhóm bằng JUnitCore | `JunitTest.class` | SuiteRunner chạy thành công cả 3 bài test, báo `Result == true` | **Pass** |
+| **TC_LAB2_B2_01** | `SuiteTest1` | In và kiểm tra thông điệp cơ bản `printMessage()` | `message = "Fpoly"` | Trả về đúng `"Fpoly"` | **Pass** |
+| **TC_LAB2_B2_02** | `SuiteTest1` | In và kiểm tra thông điệp chào `printHiMessage()` | `message = "Fpoly"` | Trả về đúng `"Hi!Fpoly"` | **Pass** |
+| **TC_LAB2_B2_03** | `SuiteTest2` | Kiểm tra chuỗi thông điệp trong Test Class thứ 2 | `message = "Y"` | In `"Suite Test 1 is successful Y"`, assert thành công | **Pass** |
+| **TC_LAB2_B2_04** | `JunitTest` / `SuiteRunner` | Gom nhóm chạy cả `SuiteTest1` & `SuiteTest2` bằng `@RunWith(Suite.class)` | `JunitTest.class` | Chạy đủ 3 tests, `Result == true` | **Pass** |
 
 ---
 
-### 3. Bài 3: Vòng đời Annotations (`JunitAnnotationsExample`)
+### 2.3. Bài 3: Vòng đời Annotations (`JunitAnnotationsExample`)
 
 | Test Case ID | Annotation | Mô tả kiểm thử | Hành vi mong đợi | Trạng thái |
 | :---: | :--- | :--- | :--- | :---: |
-| **TC_LAB2_B3_01** | `@BeforeClass` & `@AfterClass` | Kiểm thử phương thức chạy duy nhất 1 lần đầu và cuối class | In `"in before class"` trước mọi test và `"in after class"` sau khi kết thúc | **Pass** |
-| **TC_LAB2_B3_02** | `@Before` & `@After` | Kiểm thử phương thức chạy lặp trước và sau mỗi test method | In `"in before"` trước test và `"in after"` sau test | **Pass** |
-| **TC_LAB2_B3_03** | `@Test` | Thực thi test method chính | In `"in test"` | **Pass** |
-| **TC_LAB2_B3_04** | `@Ignore` | Kiểm thử tính năng bỏ qua test method | Phương thức mang nhãn `@Ignore` bị bỏ qua, không được thực thi | **Pass** |
+| **TC_LAB2_B3_01** | `@BeforeClass` / `@AfterClass` | Chạy duy nhất 1 lần trước và sau toàn bộ class | Khởi tạo và dọn dẹp tài nguyên dùng chung đúng thứ tự | **Pass** |
+| **TC_LAB2_B3_02** | `@Before` / `@After` | Chạy lặp trước và sau từng `@Test` method | Thiết lập và reset trạng thái sạch cho mỗi test | **Pass** |
+| **TC_LAB2_B3_03** | `@Test` / `@Ignore` | Phân biệt test thực thi và test tạm bỏ qua | `@Test` chạy bình thường; `@Ignore` không thực thi | **Pass** |
 
 ---
 
-### 4. Bài 4: Hệ thống Điểm số & Xét Học lực FPT Polytechnic (`fpoly.junit.bai4`)
+### 2.4. Bài 4: Điểm Học Sinh & Xếp Loại Học Lực (`DiemHocSinhTest` & `XetHocLucTest`)
 
-#### 4.1. Lớp `DiemHocSinhTest` (Kiểm thử tính Điểm Trung Bình)
-*Công thức:* $\text{Điểm TB} = \frac{\text{Toán} \times 2 + \text{Văn} \times 2 + \text{Anh}}{5}$ với thang điểm $[0.0, 10.0]$.
+#### A. Tính Điểm Trung Bình (`DiemHocSinhTest`) — Công thức: $\text{ĐTB} = \frac{\text{Toán} \times 2 + \text{Văn} \times 2 + \text{Anh}}{5}$
 
-| Test Case ID | Kỹ thuật (EP/BVA) | Loại | Dữ liệu đầu vào (Toán, Văn, Anh) | Điểm TB kỳ vọng | Kết quả mong đợi | Trạng thái |
+| Test Case ID | Kỹ thuật | Loại | Dữ liệu đầu vào (Toán, Văn, Anh) | Điểm TB kỳ vọng | Kết quả mong đợi | Trạng thái |
 | :---: | :---: | :---: | :--- | :---: | :--- | :---: |
 | **TC_LAB2_B4_DHS_01** | EP | Positive | `toan = 8.0, van = 7.0, anh = 9.0` | `7.8` | Trả về `7.8` (sai số $\pm 0.001$) | **Pass** |
-| **TC_LAB2_B4_DHS_02** | BVA | Positive | `toan = 0.0, van = 0.0, anh = 0.0` (Biên dưới) | `0.0` | Trả về `0.0` | **Pass** |
-| **TC_LAB2_B4_DHS_03** | BVA | Positive | `toan = 10.0, van = 10.0, anh = 10.0` (Biên trên) | `10.0` | Trả về `10.0` | **Pass** |
-| **TC_LAB2_B4_DHS_04** | BVA | Negative (Exception) | `toan = -1.0, van = 8.0, anh = 7.0` (Điểm âm) | Ngoại lệ | Ném `IllegalArgumentException("Diem phai nam trong khoang tu 0.0 den 10.0")` | **Pass** |
-| **TC_LAB2_B4_DHS_05** | BVA | Negative (Exception) | `toan = 8.0, van = 11.0, anh = 7.0` (Vượt 10) | Ngoại lệ | Ném `IllegalArgumentException("Diem phai nam trong khoang tu 0.0 den 10.0")` | **Pass** |
+| **TC_LAB2_B4_DHS_02** | BVA | Positive | `toan = 0.0, van = 0.0, anh = 0.0` | `0.0` | Trả về `0.0` (biên dưới) | **Pass** |
+| **TC_LAB2_B4_DHS_03** | BVA | Positive | `toan = 10.0, van = 10.0, anh = 10.0` | `10.0` | Trả về `10.0` (biên trên) | **Pass** |
+| **TC_LAB2_B4_DHS_04** | BVA | Negative (Exception) | `toan = -1.0, van = 8.0, anh = 7.0` | Ngoại lệ | Ném `IllegalArgumentException` | **Pass** |
+| **TC_LAB2_B4_DHS_05** | BVA | Negative (Exception) | `toan = 8.0, van = 11.0, anh = 7.0` | Ngoại lệ | Ném `IllegalArgumentException` | **Pass** |
 
-#### 4.2. Lớp `XetHocLucTest` (Kiểm thử Xếp loại Học lực)
+#### B. Xếp Loại Học Lực (`XetHocLucTest` — 15 ca EP & BVA)
 
-| Test Case ID | Kỹ thuật (EP/BVA) | Điểm TB đầu vào | Xếp loại kỳ vọng | Ý nghĩa giá trị kiểm thử | Trạng thái |
+| Test Case ID | Kỹ thuật | Điểm TB đầu vào | Xếp loại kỳ vọng | Ý nghĩa điểm kiểm thử | Trạng thái |
 | :---: | :---: | :---: | :---: | :--- | :---: |
-| **TC_LAB2_B4_XHL_01** | EP | `9.5` | `"Xuất sắc"` | Đại diện phân vùng $\ge 9.0$ | **Pass** |
-| **TC_LAB2_B4_XHL_02** | BVA | `9.0` | `"Xuất sắc"` | Điểm biên dưới của loại Xuất sắc | **Pass** |
-| **TC_LAB2_B4_XHL_03** | BVA | `10.0` | `"Xuất sắc"` | Điểm biên trên tối đa của thang điểm | **Pass** |
-| **TC_LAB2_B4_XHL_04** | BVA | `8.9` | `"Giỏi"` | Điểm biên trên của loại Giỏi (sát ngưỡng 9.0) | **Pass** |
-| **TC_LAB2_B4_XHL_05** | BVA | `8.0` | `"Giỏi"` | Điểm biên dưới của loại Giỏi | **Pass** |
-| **TC_LAB2_B4_XHL_06** | EP | `8.5` | `"Giỏi"` | Đại diện phân vùng $[8.0, 9.0)$ | **Pass** |
-| **TC_LAB2_B4_XHL_07** | BVA | `7.9` | `"Khá"` | Điểm biên trên của loại Khá (sát ngưỡng 8.0) | **Pass** |
-| **TC_LAB2_B4_XHL_08** | BVA | `6.5` | `"Khá"` | Điểm biên dưới của loại Khá | **Pass** |
-| **TC_LAB2_B4_XHL_09** | EP | `7.0` | `"Khá"` | Đại diện phân vùng $[6.5, 8.0)$ | **Pass** |
-| **TC_LAB2_B4_XHL_10** | BVA | `6.4` | `"Trung bình"` | Điểm biên trên của loại Trung bình (sát 6.5) | **Pass** |
-| **TC_LAB2_B4_XHL_11** | BVA | `5.0` | `"Trung bình"` | Điểm biên dưới của loại Trung bình | **Pass** |
-| **TC_LAB2_B4_XHL_12** | EP | `5.5` | `"Trung bình"` | Đại diện phân vùng $[5.0, 6.5)$ | **Pass** |
-| **TC_LAB2_B4_XHL_13** | BVA | `4.9` | `"Yếu"` | Điểm biên trên của loại Yếu (sát ngưỡng 5.0) | **Pass** |
-| **TC_LAB2_B4_XHL_14** | BVA | `0.0` | `"Yếu"` | Điểm biên dưới tối thiểu của loại Yếu | **Pass** |
-| **TC_LAB2_B4_XHL_15** | BVA (Exception) | `-0.1` hoặc `10.1` | Ngoại lệ | Ném `IllegalArgumentException("Diem trung binh khong hop le")` | **Pass** |
+| **TC_LAB2_B4_XHL_01 – 03** | EP / BVA | `9.0`, `9.5`, `10.0` | `"Xuất sắc"` | Biên dưới `9.0`, giữa vùng `9.5`, biên trên `10.0` | **Pass** |
+| **TC_LAB2_B4_XHL_04 – 06** | EP / BVA | `8.0`, `8.5`, `8.9` | `"Giỏi"` | Biên dưới `8.0`, giữa vùng `8.5`, sát ngưỡng trên `8.9` | **Pass** |
+| **TC_LAB2_B4_XHL_07 – 09** | EP / BVA | `6.5`, `7.0`, `7.9` | `"Khá"` | Biên dưới `6.5`, giữa vùng `7.0`, sát ngưỡng trên `7.9` | **Pass** |
+| **TC_LAB2_B4_XHL_10 – 12** | EP / BVA | `5.0`, `5.5`, `6.4` | `"Trung bình"` | Biên dưới `5.0`, giữa vùng `5.5`, sát ngưỡng trên `6.4` | **Pass** |
+| **TC_LAB2_B4_XHL_13 – 14** | BVA | `0.0`, `4.9` | `"Yếu"` | Biên tối thiểu `0.0`, sát ngưỡng trên `4.9` | **Pass** |
+| **TC_LAB2_B4_XHL_15** | BVA (Exception) | `-0.1` và `10.1` | Ngoại lệ | Ném `IllegalArgumentException("Diem trung binh khong hop le")` | **Pass** |
 
 ---
 
-## 📌 PHẦN III. TEST CASES KIỂM THỬ TỰ ĐỘNG GIAO DIỆN (SELENIUM POM - Y4)
+## 📌 PHẦN III. TEST CASES TỰ ĐỘNG HÓA GIAO DIỆN SELENIUM POM & TESTNG (TUẦN 3 & 4 / Y4)
 
-*Áp dụng kiến trúc Page Object Model (POM), đồng bộ DOM hoàn toàn bằng `WebDriverWait` (Explicit Wait).*
+*Kiến trúc chuẩn Page Object Model (tách biệt hoàn toàn `pages/` và `tests/`), 100% `WebDriverWait` (không dùng `Thread.sleep()`), điều phối bằng `testng.xml`.*
 
-| Test Case ID | Page Object | Group | Loại | Kịch bản kiểm thử | Input Data | Thao tác Selenium | Assert kiểm tra | Trạng thái |
-| :---: | :--- | :---: | :---: | :--- | :--- | :--- | :--- | :---: |
-| **TC_UI_AUTH_01** | `RegisterPage` | `regression` | Pos | Đăng ký tài khoản thành công từ giao diện form | • Tên: `"Hoàng Minh"`<br>• Email: `"hoang.test@gmail.com"`<br>• SĐT: `"0987654321"`<br>• Pass: `"Pass@1234"` | 1. Mở `#auth-page`<br>2. Bấm `#tab-register`<br>3. Điền form đăng ký<br>4. Bấm Submit | Toast `#toast-container` báo `"Chào mừng Hoàng Minh đến với MOTO STORE!"`; chuyển về `#home-page` | **Pass** |
-| **TC_UI_AUTH_02** | `RegisterPage` | `regression` | Neg | Kiểm tra HTML5 validation khi bỏ trống trường Email | Bỏ trống `#reg-email` | 1. Mở form đăng ký<br>2. Nhập họ tên, bỏ trống email<br>3. Bấm Submit | Trình duyệt kích hoạt `required`, form không submit | **Pass** |
-| **TC_UI_AUTH_03** | `LoginPage` | `smoke` | Pos | Đăng nhập thành công với tài khoản Admin mặc định | `user: "admin@gmail.com"`<br>`pass: "123456"` | 1. Mở `#auth-page`<br>2. Điền `#login-user` và `#login-pass`<br>3. Bấm Submit | Toast xanh `"Đăng nhập thành công!"`; Header hiển thị `"Hi, admin"` | **Pass** |
-| **TC_UI_AUTH_04** | `LoginPage` | `regression` | Neg | Đăng nhập thất bại khi nhập sai mật khẩu | `user: "admin@gmail.com"`<br>`pass: "sai_pass_999"` | 1. Nhập tài khoản và mật khẩu sai<br>2. Bấm Đăng Nhập | Giữ nguyên form, Header không đổi trạng thái đăng nhập | **Pass** |
-| **TC_UI_AUTH_05** | `LoginPage` | `smoke` | Pos | Đăng xuất tài khoản người dùng thành công | Đang đăng nhập | 1. Bấm icon Đăng xuất trên Header | Toast báo `"Đã đăng xuất tài khoản."`; Header về trạng thái nút `"Đăng Nhập"` | **Pass** |
-| **TC_UI_CATALOG_01** | `CatalogPage` | `smoke` | Pos | Tìm kiếm xe mô tô theo từ khóa có kết quả | Từ khóa: `"BMW"` | 1. Mở `#catalog-page`<br>2. Nhập `"BMW"` vào `#filter-search` | Toàn bộ card sản phẩm tại `#catalog-grid` chứa chữ `"BMW"` | **Pass** |
-| **TC_UI_CATALOG_02** | `CatalogPage` | `regression` | Neg | Tìm kiếm với từ khóa không tồn tại | Từ khóa: `"Xe Dap Dien Martin"` | 1. Nhập từ khóa lạ vào ô tìm kiếm | Hiển thị thông báo `"Không tìm thấy xe phù hợp."` | **Pass** |
-| **TC_UI_CATALOG_03** | `CatalogPage` | `regression` | Pos | Lọc danh sách theo Dòng xe Sportbike | Select `#filter-category` chọn `"Sportbike"` | 1. Chọn value `"Sportbike"` từ thẻ select | Các xe hiển thị đều có nhãn dòng xe `"SPORTBIKE"` | **Pass** |
-| **TC_UI_CATALOG_04** | `CatalogPage` | `regression` | Pos | Lọc kết hợp: Hãng Kawasaki VÀ Dòng Sportbike | • Category: `"Sportbike"`<br>• Brand: `"Kawasaki"` | 1. Chọn Dòng xe `"Sportbike"`<br>2. Chọn Hãng xe `"Kawasaki"` | Grid hiển thị chính xác mẫu xe `"Kawasaki Ninja ZX-10R"` | **Pass** |
-| **TC_UI_CATALOG_05** | `CatalogPage` | `regression` | Pos | Sắp xếp giá từ Thấp đến Cao (Ascending) | Select `#filter-sort` chọn `"asc"` | 1. Chọn sắp xếp `"Giá: Thấp đến Cao"`<br>2. Đọc giá sản phẩm 1 và 2 | Giá sản phẩm 1 $\le$ Giá sản phẩm 2 | **Pass** |
-| **TC_UI_CATALOG_06** | `CatalogPage` | `smoke` | Pos | Nhấp card xe mở trang Chi tiết xe | Bấm card xe ID = 1 | 1. Bấm vào card xe BMW S1000RR | Trang `#detail-page` mở ra, hiển thị ảnh lớn, giá và bảng thông số | **Pass** |
-| **TC_UI_WISH_01** | `WishlistPage` | `smoke` | Pos | Bấm nút Trái tim thêm xe vào danh sách Yêu thích | Sản phẩm ID = 1 | 1. Bấm nút Trái tim trên card BMW S1000RR | Icon tim đổi sang đỏ đặc; Toast báo `"Đã thêm... ❤️"`; Badge `#wishlist-badge` tăng lên 1 | **Pass** |
-| **TC_UI_WISH_02** | `WishlistPage` | `regression` | Pos | Xóa tất cả danh sách yêu thích | Đang ở `#wishlist-page` | 1. Bấm nút `#clear-wishlist-btn` | Danh sách rỗng, hiển thị `#wishlist-empty-msg`, badge về 0 | **Pass** |
-| **TC_UI_CART_01** | `CartPage` | `smoke` | Pos | Thêm xe vào giỏ hàng từ nút icon Cart trên card | Bấm nút Cart tại card ID = 1 | 1. Bấm nút icon Giỏ hàng màu đỏ tại card xe | Toast báo `"Đã thêm... vào giỏ hàng!"`; Badge `#cart-badge` hiển thị số 1 | **Pass** |
-| **TC_UI_CART_02** | `CartPage` | `smoke` | Pos | Mở giỏ hàng và bấm tăng số lượng (+) | Đang ở `#cart-page` | 1. Nhấn nút `+` tại dòng sản phẩm | Số lượng ô input tăng từ 1 lên 2; tổng tiền tạm tính tăng gấp đôi | **Pass** |
-| **TC_UI_CART_03** | `CartPage` | `regression` | Boundary (BVA) | Giảm số lượng về 0 (-) tự động loại bỏ xe khỏi giỏ | Sản phẩm có số lượng = 1 | 1. Nhấn nút `-` tại dòng sản phẩm | Xe bị xóa khỏi giỏ, hiển thị giao diện rỗng `#cart-empty-msg` | **Pass** |
-| **TC_UI_CART_04** | `CartPage` | `smoke` | Pos | Áp dụng mã giảm giá hợp lệ MOTO10 | Nhập mã `"MOTO10"` | 1. Nhập `"MOTO10"` vào `#coupon-input`<br>2. Bấm `"Áp Dụng"` | Dòng `#coupon-msg` báo xanh `"Áp dụng mã giảm 10% thành công!"`; tổng thanh toán giảm 10% | **Pass** |
-| **TC_UI_CART_05** | `CartPage` | `regression` | Neg | Áp dụng mã giảm giá sai | Nhập mã `"SAIMA123"` | 1. Nhập mã sai<br>2. Bấm `"Áp Dụng"` | Dòng `#coupon-msg` báo đỏ `"Mã giảm giá không hợp lệ!"`; giảm giá giữ 0 VNĐ | **Pass** |
-| **TC_UI_CHECKOUT_01** | `CheckoutModal` | `smoke` | Pos | Bấm Đặt hàng mở VietQR Modal thanh toán | Giỏ hàng có sản phẩm | 1. Tại `#cart-page`, bấm `"Đặt Hàng & Thanh Toán QR"` | Modal `#checkout-modal` hiển thị nổi trên màn hình | **Pass** |
-| **TC_UI_CHECKOUT_02** | `CheckoutModal` | `smoke` | Pos | Kiểm tra thông tin thanh toán VietQR VietinBank | Đang mở `#checkout-modal` | 1. Đọc thuộc tính `src` của `#vietqr-image`<br>2. Đọc text `#qr-amount` và `#qr-memo` | URL ảnh chứa BIN `970415`, STK `10288889999`; Memo bắt đầu bằng `"MOTO"` + 4 số | **Pass** |
-| **TC_UI_CHECKOUT_03** | `CheckoutModal` | `smoke` | Pos | Xác nhận hoàn tất chuyển khoản thành công | Đang mở `#checkout-modal` | 1. Bấm nút `"Đã Chuyển Khoản Thành Công"` | Modal đóng, giỏ hàng được làm sạch, Toast chúc mừng xuất hiện | **Pass** |
-| **TC_UI_GAME_01** | `GamePage` | `regression` | Pos | Nhấp trúng Táo 🍎 trong Mini Game được cộng 10 điểm | Đang ở `#game-page` | 1. Mở `#game-page`<br>2. Nhấp vào ô chứa Táo 🍎 | Điểm số `#game-score` tăng +10 điểm; Toast báo `"+10 điểm! 🍎"` | **Pass** |
-| **TC_UI_GAME_02** | `GamePage` | `regression` | Neg/BVA | Nhấp trúng Bom 💣 bị trừ 20 điểm và không bị âm | Đang ở `#game-page` | 1. Nhấp vào ô chứa Bom 💣 | Điểm bị trừ 20 nhưng bị chặn tối thiểu bằng 0; Toast báo `"-20 điểm! 💥"` | **Pass** |
-| **TC_UI_THEME_01** | Header Utility | `regression` | Pos | Chuyển đổi giao diện Dark Mode / Light Mode | Mọi trang | 1. Bấm nút `#theme-toggle` trên Header | Thẻ `<html>` được toggle class `dark`; icon chuyển giữa mặt trăng và mặt trời | **Pass** |
+### 3.1. Phân hệ Xác thực Data-Driven (`LoginTest` — `LoginPage` & `RegisterPage`)
+
+| Test Case ID | Method & Page Object | Group | Kỹ thuật | Dữ liệu đầu vào (Input Data) | Các bước thực hiện Selenium | Kết quả mong đợi (Assert) | Trạng thái |
+| :---: | :--- | :---: | :---: | :--- | :--- | :--- | :---: |
+| **TC_UI_AUTH_01** | `testLoginDataDriven` (1)<br>`LoginPage` | `smoke` | `@DataProvider("loginAccounts")` | `user = "admin@gmail.com"`<br>`pass = "123456"`<br>`expected = true` | 1. Mở `http://127.0.0.1:8080`<br>2. Click `#btn-open-auth`<br>3. Gọi `loginPage.login(user, pass)` | URL chứa `#home-page`; `isLoggedIn() == true`; Header hiển thị `"Nguyễn Văn Admin"` | **Pass** |
+| **TC_UI_AUTH_02** | `testLoginDataDriven` (2)<br>`LoginPage` | `smoke` | `@DataProvider("loginAccounts")` | `user = "admin"`<br>`pass = "123456"`<br>`expected = true` | 1. Mở trang Đăng Nhập<br>2. Gọi `loginPage.login("admin", "123456")` | URL chuyển về `#home-page`; Header hiển thị trạng thái đã đăng nhập | **Pass** |
+| **TC_UI_AUTH_03** | `testLoginDataDriven` (3)<br>`LoginPage` | `smoke` | `@DataProvider("loginAccounts")` | `user = "admin@gmail.com"`<br>`pass = "wrongPass"`<br>`expected = false` | 1. Mở trang Đăng Nhập<br>2. Nhập sai mật khẩu và Submit | Hiển thị `#login-error-msg` chứa `"Tài khoản hoặc mật khẩu không chính xác"`; URL giữ nguyên `#auth-page` | **Pass** |
+| **TC_UI_AUTH_04** | `testLoginDataDriven` (4)<br>`LoginPage` | `smoke` | `@DataProvider("loginAccounts")` | `user = "lockedUser"`<br>`pass = "123456"`<br>`expected = false` | 1. Mở trang Đăng Nhập<br>2. Nhập tài khoản không hợp lệ và Submit | Hiển thị thông báo lỗi xác thực; giữ nguyên trang `#auth-page` | **Pass** |
+| **TC_UI_AUTH_05** | `testRegisterNewAccountSuccessUI`<br>`RegisterPage` | `regression` | POM / EP | • Tên: `"Tạ Minh Hoàng"`<br>• Email: `"hoang.testng@fpt.edu.vn"`<br>• SĐT: `"0987654321"`<br>• Pass: `"Pass@1234"` | 1. Click `#btn-open-auth` $\rightarrow$ tab `#tab-register`<br>2. Gọi `registerPage.register(...)` | URL chuyển về `#home-page`; Header hiển thị `"Hi, Tạ Minh Hoàng"` | **Pass** |
+| **TC_UI_AUTH_06** | `testLoginErrorValidationUI`<br>`LoginPage` | `regression` | Validation / Demo Fail | `user = "invalid_user@gmail.com"`<br>`pass = "wrong123"` | 1. Mở trang Đăng Nhập<br>2. Đăng nhập sai & kiểm tra thông báo lỗi | Hiển thị đúng thông báo lỗi xác thực (khi bật `-DsimulateFailure=true` sẽ kích hoạt chụp ảnh lỗi) | **Pass** |
+
+---
+
+### 3.2. Phân hệ Quản lý Sản phẩm CRUD (`CrudTest` — `ProductPage`)
+
+| Test Case ID | Method & Page Object | Group | Phụ thuộc (`dependsOnMethods`) | Dữ liệu đầu vào (Input Data) | Các bước thực hiện Selenium | Kết quả mong đợi (Assert) | Trạng thái |
+| :---: | :--- | :---: | :---: | :--- | :--- | :--- | :---: |
+| **TC_UI_CRUD_01** | `testDisplayProductList`<br>`ProductPage` | `smoke` | *(Không — Priority 1)* | Dữ liệu kho xe mặc định | 1. Click `#nav-manage-products`<br>2. Đếm số dòng `#product-table-body tr` | Bảng hiển thị $\ge 8$ xe mô tô; có xe `"BMW S1000RR 2024"` | **Pass** |
+| **TC_UI_CRUD_02** | `testCreateProductSuccess`<br>`ProductPage` | `smoke` | *(Không — Priority 2)* | • Tên: `"Ducati Panigale V4 R 2025"`<br>• Hãng: `Ducati`, Dòng: `Sportbike`<br>• Giá: `1350000000`, CC: `998 cc`, Năm: `2025` | 1. Điền form `#form-product`<br>2. Click `#btn-save-product`<br>3. Đọc `#product-alert-msg` & bảng dữ liệu | Thông báo chứa `"Thêm sản phẩm"` + `"thành công"`; số dòng bảng tăng +1; tên xe mới xuất hiện trong bảng | **Pass** |
+| **TC_UI_CRUD_03** | `testUpdateProduct`<br>`ProductPage` | `regression` | `testCreateProductSuccess` | • Đổi tên thành: `"Ducati Panigale V4 R Special"`<br>• Đổi giá: `1490000000` | 1. Click nút **Sửa** của dòng `"Ducati Panigale V4 R 2025"`<br>2. Cập nhật tên, giá & bấm Lưu | Thông báo chứa `"Cập nhật sản phẩm"` + `"thành công"`; tên mới hiển thị trong bảng | **Pass** |
+| **TC_UI_CRUD_04** | `testDeleteProduct`<br>`ProductPage` | `regression` | `testCreateProductSuccess`, `testUpdateProduct` | Tên xe cần xóa: `"Ducati Panigale V4 R Special"` | 1. Click nút **Xóa** trên dòng xe vừa sửa<br>2. Kiểm tra thông báo & đếm lại bảng | Thông báo chứa `"Xóa sản phẩm"` + `"thành công"`; số dòng giảm -1; xe biến mất khỏi bảng | **Pass** |
+
+---
+
+### 3.3. Phân hệ Listener & Chụp ảnh màn hình tự động (`TestListener`)
+
+| Test Case ID | Thành phần | Sự kiện TestNG | Kịch bản kiểm chứng | Lệnh thực thi | Kết quả mong đợi & Bằng chứng | Trạng thái |
+| :---: | :--- | :---: | :--- | :--- | :--- | :---: |
+| **TC_UI_LISTENER_01** | `TestListener` + `DriverManager` | `onTestFailure()` | Tự động chụp ảnh màn hình trình duyệt Chrome khi kịch bản test bị Fail | `mvn test -DsimulateFailure=true` | Tự động tạo thư mục `screenshots/` và lưu file ảnh PNG thực tế (`screenshots/testLoginErrorValidationUI_20261202_140343_571.png`) | **Pass** |
+| **TC_UI_LISTENER_02** | `testng.xml` + `pom.xml` | Group Filter & Headless | Chạy lọc riêng nhóm `smoke` ở chế độ không giao diện chuẩn bị cho CI/CD | `mvn test -Dgroups=smoke -Dheadless=true` | Chỉ chạy đúng 6 ca `smoke` (4 Login + 2 CRUD), bỏ qua `regression`, đạt 6/6 Pass | **Pass** |
+
+---
+
+## 📌 PHẦN IV. KỊCH BẢN KIỂM THỬ GIAO DIỆN MỞ RỘNG (UI FUNCTIONAL SPECS)
+
+### 4.1. Phân hệ Tìm kiếm, Lọc & Chi tiết Xe (`#catalog-page`, `#detail-page`)
+
+| Test Case ID | Màn hình | Loại | Kịch bản kiểm thử | Dữ liệu đầu vào | Các bước thực hiện | Kết quả mong đợi trên DOM |
+| :---: | :--- | :---: | :--- | :--- | :--- | :--- |
+| **TC_UI_CAT_01** | Catalog | Positive | Tìm kiếm xe mô tô theo từ khóa có kết quả | `"BMW"` | 1. Mở `#catalog-page`<br>2. Nhập `"BMW"` vào `#filter-search` | Tất cả card tại `#catalog-grid` đều chứa chữ `"BMW"` |
+| **TC_UI_CAT_02** | Catalog | Negative | Tìm kiếm với từ khóa không tồn tại | `"Xe Dap Dien Martin"` | 1. Nhập từ khóa lạ vào `#filter-search` | Hiển thị `"Không tìm thấy xe phù hợp."` tại `#catalog-grid` |
+| **TC_UI_CAT_03** | Catalog | Positive | Lọc kết hợp: Hãng `Kawasaki` VÀ Dòng `Sportbike` | Category: `Sportbike`<br>Brand: `Kawasaki` | 1. Chọn `#filter-category` = `Sportbike`<br>2. Chọn `#filter-brand` = `Kawasaki` | Hiển thị chính xác mẫu xe `"Kawasaki Ninja ZX-10R"` |
+| **TC_UI_CAT_04** | Catalog | Positive | Sắp xếp giá từ Thấp đến Cao (`asc`) | Select `#filter-sort` = `"asc"` | 1. Chọn sắp xếp tăng dần<br>2. Đọc giá sản phẩm liên tiếp | Giá sản phẩm trước $\le$ giá sản phẩm sau |
+| **TC_UI_CAT_05** | Detail | Positive | Nhấp card xe mở trang Chi tiết thông số kỹ thuật | Card xe ID = 1 | 1. Bấm card xe `BMW S1000RR 2024` | Mở `#detail-page`, hiển thị ảnh lớn, giá, CC, ODO, năm SX, hộp số |
+
+---
+
+### 4.2. Phân hệ Yêu thích & Giỏ hàng (`#wishlist-page`, `#cart-page`)
+
+| Test Case ID | Màn hình | Loại | Kịch bản kiểm thử | Dữ liệu đầu vào | Các bước thực hiện | Kết quả mong đợi trên DOM |
+| :---: | :--- | :---: | :--- | :--- | :--- | :--- |
+| **TC_UI_WISH_01** | Wishlist | Positive | Thả tim thêm xe vào danh sách Yêu thích | Sản phẩm ID = 1 | 1. Bấm icon trái tim trên card xe | Tim đổi sang đỏ đặc; badge `#wishlist-badge` tăng lên `1` |
+| **TC_UI_WISH_02** | Wishlist | Positive | Xóa tất cả danh sách Yêu thích | Đang ở `#wishlist-page` | 1. Bấm `#clear-wishlist-btn` | Hiển thị `#wishlist-empty-msg`; `#wishlist-badge` về `0` |
+| **TC_UI_CART_01** | Cart | Positive | Thêm xe vào giỏ và tăng số lượng (`+`) | Sản phẩm ID = 1 | 1. Bấm nút giỏ hàng trên card<br>2. Mở `#cart-page`, bấm `+` | Badge `#cart-badge` cập nhật; số lượng tăng lên `2`, `#summary-subtotal` nhân đôi |
+| **TC_UI_CART_02** | Cart | Boundary (BVA) | Giảm số lượng về `0` (`-`) tự động xóa sản phẩm | Sản phẩm có `qty = 1` | 1. Tại dòng xe có `qty = 1`, bấm `-` | Xe bị gỡ khỏi DOM; hiện `#cart-empty-msg`; badge về `0` |
+| **TC_UI_CART_03** | Cart | Positive | Áp dụng mã giảm giá hợp lệ `MOTO10` | `"MOTO10"` | 1. Nhập `"MOTO10"` vào `#coupon-input`<br>2. Bấm `"Áp Dụng"` | `#coupon-msg` báo xanh giảm 10%; `#summary-total` giảm đúng 10% |
+| **TC_UI_CART_04** | Cart | Negative | Áp dụng mã giảm giá không hợp lệ | `"SAIMA123"` | 1. Nhập `"SAIMA123"` vào `#coupon-input`<br>2. Bấm `"Áp Dụng"` | `#coupon-msg` báo đỏ `"Mã giảm giá không hợp lệ!"`; giảm giá giữ `-0 VNĐ` |
+
+---
+
+### 4.3. Phân hệ Thanh toán VietQR, Mini Game 3x3 & Giao diện (`#checkout-modal`, `#game-page`)
+
+| Test Case ID | Màn hình | Loại | Kịch bản kiểm thử | Dữ liệu đầu vào | Các bước thực hiện | Kết quả mong đợi trên DOM |
+| :---: | :--- | :---: | :--- | :--- | :--- | :--- |
+| **TC_UI_QR_01** | Checkout Modal | Positive | Mở modal thanh toán VietQR VietinBank | Giỏ hàng có sản phẩm | 1. Bấm `"Đặt Hàng & Thanh Toán QR"` | `#checkout-modal` hiển thị; `#vietqr-image` trỏ `img.vietqr.io` (BIN `970415`); `#qr-memo` dạng `MOTOxxxx` |
+| **TC_UI_QR_02** | Checkout Modal | Positive | Đồng hồ đếm ngược 15 phút giữ đơn | Đang mở modal QR | 1. Quan sát `#qr-timer` sau 2 giây | Thời gian đếm lùi đều đặn dạng `14:59`, `14:58`... |
+| **TC_UI_QR_03** | Checkout Modal | Positive | Xác nhận chuyển khoản thành công | Đang mở modal QR | 1. Bấm `"Đã Chuyển Khoản Thành Công"` | Đóng modal, làm sạch giỏ hàng, hiện Toast đặt hàng thành công |
+| **TC_UI_GAME_01** | Mini Game | Positive | Nhấp trúng Táo 🍎 được cộng 10 điểm | Đang ở `#game-page` | 1. Click ô chứa 🍎 trên ma trận 3x3 | `#game-score` tăng `+10`; hiện Toast `"+10 điểm! 🍎"` |
+| **TC_UI_GAME_02** | Mini Game | Negative / BVA | Nhấp trúng Bom 💣 bị trừ 20 điểm | Đang ở `#game-page` | 1. Click ô chứa 💣 trên ma trận 3x3 | Điểm trừ `-20`; ô đổi thành 💥; hiện Toast `"-20 điểm! 💥"` |
+| **TC_UI_THEME_01** | Header | Positive | Chuyển đổi chế độ Dark Mode / Light Mode | Mọi trang | 1. Bấm nút `#theme-toggle` trên Header | Thẻ `<html>` toggle class `dark`; icon đổi giữa trăng và mặt trời |
