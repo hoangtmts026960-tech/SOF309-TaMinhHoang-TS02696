@@ -27,13 +27,14 @@ public class DriverManager {
         options.setPageLoadStrategy(PageLoadStrategy.EAGER);
         options.addArguments("--window-size=1440,900");
 
-        boolean isHeadless = Boolean.parseBoolean(System.getenv("CI"))
+        boolean isHeadless = System.getenv("CI") != null
                 || Boolean.parseBoolean(System.getProperty("headless", "false"));
         if (isHeadless) {
             options.addArguments("--headless=new");
             options.addArguments("--no-sandbox");
             options.addArguments("--disable-dev-shm-usage");
             options.addArguments("--disable-gpu");
+            options.addArguments("--remote-allow-origins=*");
         }
 
         WebDriver driver = new ChromeDriver(options);
